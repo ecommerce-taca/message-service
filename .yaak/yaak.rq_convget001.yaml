@@ -1,0 +1,26 @@
+type: http_request
+model: http_request
+id: rq_convget001
+createdAt: 2026-12-20T01:00:00
+updatedAt: 2026-12-20T01:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_phase2conv
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "Get seeded Buyer-Seller conversation detail (expect 200)"
+headers:
+  - enabled: true
+    name: X-User-ID
+    value: usr-01912f10-0000-7000-8000-000000000001
+    id: hdr_convget_uid
+  - enabled: true
+    name: X-User-Roles
+    value: BUYER
+    id: hdr_convget_role
+method: GET
+name: GET /api/v1/conversations/:id (Detail 200)
+sortPriority: 1.0
+url: ${[ base_url ]}/api/v1/conversations/cv-01912fc0-0000-7000-8000-000000000001
+urlParameters: []

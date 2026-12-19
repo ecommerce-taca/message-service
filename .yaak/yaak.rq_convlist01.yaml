@@ -1,0 +1,38 @@
+type: http_request
+model: http_request
+id: rq_convlist01
+createdAt: 2026-12-20T01:00:00
+updatedAt: 2026-12-20T01:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_phase2conv
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "List active conversations for seeded Buyer (expect 200 with pagination meta, PII-free participants, unread_count)"
+headers:
+  - enabled: true
+    name: X-User-ID
+    value: usr-01912f10-0000-7000-8000-000000000001
+    id: hdr_convlist_uid
+  - enabled: true
+    name: X-User-Roles
+    value: BUYER
+    id: hdr_convlist_role
+method: GET
+name: GET /api/v1/conversations (Buyer List)
+sortPriority: 0.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters:
+  - enabled: true
+    name: status
+    value: ACTIVE
+    id: qp_convlist_st
+  - enabled: true
+    name: page
+    value: "1"
+    id: qp_convlist_pg
+  - enabled: true
+    name: size
+    value: "20"
+    id: qp_convlist_sz

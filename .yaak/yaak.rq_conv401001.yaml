@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_conv401001
+createdAt: 2026-12-20T01:00:00
+updatedAt: 2026-12-20T01:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_phase2conv
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "Missing X-User-ID header -> expect 401 MESSAGE_UNAUTHENTICATED"
+headers: []
+method: GET
+name: GET /api/v1/conversations (401 Unauthenticated)
+sortPriority: 3.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters: []
