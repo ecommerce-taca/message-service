@@ -1,0 +1,13 @@
+type: folder
+model: folder
+id: fl_phase0hlth
+workspaceId: wk_msgsvc0001
+createdAt: 2026-12-19T17:00:00
+updatedAt: 2026-12-19T17:00:00
+folderId: null
+authentication: {}
+authenticationType: null
+description: Phase 0 — Health Probes (M-API-12) & Global Error Envelope
+headers: []
+name: 00 - Health & Error Envelope
+sortPriority: 0.0

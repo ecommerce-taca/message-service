@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_hlthlive01
+createdAt: 2026-12-19T17:00:00
+updatedAt: 2026-12-19T17:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_phase0hlth
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "M-API-12: Process-only liveness probe (always 200 when process is up)"
+headers: []
+method: GET
+name: GET /health/live (Liveness)
+sortPriority: 0.0
+url: ${[ base_url ]}/health/live
+urlParameters: []

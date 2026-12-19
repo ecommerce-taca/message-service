@@ -1,0 +1,24 @@
+{
+  "path": "/ws/messages",
+  "handshake": {
+    "subprotocol": "Sec-WebSocket-Protocol: bearer, <access_token>",
+    "fallbackQuery": "?access_token=<access_token>",
+    "gatewayLimits": {
+      "maxConnectionsPerUser": 10
+    },
+    "serviceLimits": {
+      "rateLimitEventsPerMinute": 60,
+      "idleTimeoutMinutes": 30
+    }
+  },
+  "events": [
+    "conversation.join",
+    "message.send",
+    "message.created",
+    "message.ack",
+    "message.delivered",
+    "message.read",
+    "message.typing",
+    "conversation.sync"
+  ]
+}

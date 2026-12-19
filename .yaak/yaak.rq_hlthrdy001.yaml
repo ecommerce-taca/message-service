@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_hlthrdy001
+createdAt: 2026-12-19T17:00:00
+updatedAt: 2026-12-19T17:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_phase0hlth
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "M-API-12: Readiness probe (200 if Mongo/Kafka/S3 configured & healthy, else 503 MESSAGE_DEPENDENCY_UNAVAILABLE)"
+headers: []
+method: GET
+name: GET /health/ready (Readiness)
+sortPriority: 1.0
+url: ${[ base_url ]}/health/ready
+urlParameters: []

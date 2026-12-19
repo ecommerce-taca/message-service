@@ -1,0 +1,22 @@
+type: http_request
+model: http_request
+id: rq_err404env1
+createdAt: 2026-12-19T17:00:00
+updatedAt: 2026-12-19T17:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_phase0hlth
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "Verify global exception filter returns standard {error:{code,message,details,trace_id}} envelope"
+headers:
+  - enabled: true
+    name: traceparent
+    value: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+    id: hdr_traceparent
+method: GET
+name: GET /api/v1/unknown (Error Envelope Check)
+sortPriority: 2.0
+url: ${[ base_url ]}/api/v1/unknown
+urlParameters: []
