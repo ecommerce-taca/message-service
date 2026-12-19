@@ -1,13 +1,34 @@
 type: folder
 model: folder
 id: fl_p2post0001
-workspaceId: wk_msgsvc0001
 createdAt: 2026-12-19T19:00:00
 updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
 folderId: fl_phase2conv
 authentication: {}
 authenticationType: null
-description: "POST /api/v1/conversations — Tạo mới 3 loại hội thoại, Dedupe 200 và đầy đủ lỗi validation 400/401"
+description: POST /api/v1/conversations — Tạo mới 3 loại hội thoại, Dedupe 200 và đầy đủ lỗi validation 400/401
 headers: []
-name: "02 - Tạo mới & Chống trùng lặp"
+name: 02 - Tạo mới & Chống trùng lặp
 sortPriority: 1.0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingRequestMessageSize:
+  enabled: false
+  value: 67108864
+settingHttpVersion:
+  enabled: false
+  value: auto

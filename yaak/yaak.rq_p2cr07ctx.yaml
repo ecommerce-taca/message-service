@@ -17,22 +17,40 @@ body:
       "context_type": "SUPPORT_TICKET"
     }
 bodyType: application/json
-description: "Kỳ vọng 400 MESSAGE_INVALID_INPUT vì context_type và context_id phải đi cặp với nhau"
+description: Kỳ vọng 400 MESSAGE_INVALID_INPUT vì context_type và context_id phải đi cặp với nhau
 headers:
-  - enabled: true
-    name: "Content-Type"
-    value: "application/json"
-    id: hdr_rq_p2cr07ctx_0
-  - enabled: true
-    name: "X-User-ID"
-    value: "${[ buyer_id ]}"
-    id: hdr_rq_p2cr07ctx_1
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2cr07ctx_2
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: hdr_rq_p2cr07ctx_0
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2cr07ctx_1
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2cr07ctx_2
 method: POST
-name: "Lỗi có context_type nhưng thiếu context_id (400)"
+name: Lỗi có context_type nhưng thiếu context_id (400)
 sortPriority: 6.0
 url: ${[ base_url ]}/api/v1/conversations
 urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

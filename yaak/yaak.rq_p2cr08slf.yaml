@@ -16,22 +16,40 @@ body:
       ]
     }
 bodyType: application/json
-description: "Kỳ vọng 400 MESSAGE_INVALID_INPUT vì hội thoại cần tối thiểu 2 người khác nhau"
+description: Kỳ vọng 400 MESSAGE_INVALID_INPUT vì hội thoại cần tối thiểu 2 người khác nhau
 headers:
-  - enabled: true
-    name: "Content-Type"
-    value: "application/json"
-    id: hdr_rq_p2cr08slf_0
-  - enabled: true
-    name: "X-User-ID"
-    value: "${[ buyer_id ]}"
-    id: hdr_rq_p2cr08slf_1
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2cr08slf_2
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: hdr_rq_p2cr08slf_0
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2cr08slf_1
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2cr08slf_2
 method: POST
-name: "Lỗi tự tạo hội thoại với chính mình (400)"
+name: Lỗi tự tạo hội thoại với chính mình (400)
 sortPriority: 7.0
 url: ${[ base_url ]}/api/v1/conversations
 urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

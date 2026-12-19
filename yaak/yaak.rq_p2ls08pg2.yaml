@@ -9,30 +9,48 @@ authentication: {}
 authenticationType: null
 body: {}
 bodyType: null
-description: "Kiểm tra trang 2 không bị trùng hội thoại với trang 1"
+description: Kiểm tra trang 2 không bị trùng hội thoại với trang 1
 headers:
-  - enabled: true
-    name: "X-User-ID"
-    value: "${[ buyer_id ]}"
-    id: hdr_rq_p2ls08pg2_0
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2ls08pg2_1
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2ls08pg2_0
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2ls08pg2_1
 method: GET
-name: "Phân trang - Trang 2 mỗi trang 2 (200)"
+name: Phân trang - Trang 2 mỗi trang 2 (200)
 sortPriority: 7.0
 url: ${[ base_url ]}/api/v1/conversations
 urlParameters:
-  - enabled: true
-    name: "status"
-    value: "ACTIVE"
-    id: qp_rq_p2ls08pg2_0
-  - enabled: true
-    name: "page"
-    value: "2"
-    id: qp_rq_p2ls08pg2_1
-  - enabled: true
-    name: "size"
-    value: "2"
-    id: qp_rq_p2ls08pg2_2
+- enabled: true
+  name: status
+  value: ACTIVE
+  id: qp_rq_p2ls08pg2_0
+- enabled: true
+  name: page
+  value: '2'
+  id: qp_rq_p2ls08pg2_1
+- enabled: true
+  name: size
+  value: '2'
+  id: qp_rq_p2ls08pg2_2
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

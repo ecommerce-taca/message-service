@@ -9,18 +9,36 @@ authentication: {}
 authenticationType: null
 body: {}
 bodyType: null
-description: "Người dùng không phải thành viên, không phải Support/Admin và sai Shop Scope -> 403 MESSAGE_FORBIDDEN"
+description: Người dùng không phải thành viên, không phải Support/Admin và sai Shop Scope -> 403 MESSAGE_FORBIDDEN
 headers:
-  - enabled: true
-    name: "X-User-ID"
-    value: "usr-outsider-999"
-    id: hdr_rq_p2dt05403_0
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2dt05403_1
+- enabled: true
+  name: X-User-ID
+  value: usr-outsider-999
+  id: hdr_rq_p2dt05403_0
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2dt05403_1
 method: GET
-name: "Lỗi người ngoài truy cập hội thoại (403)"
+name: Lỗi người ngoài truy cập hội thoại (403)
 sortPriority: 4.0
 url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}
 urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

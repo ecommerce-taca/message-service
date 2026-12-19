@@ -18,26 +18,44 @@ body:
       "shop_name": "Anker Official Demo"
     }
 bodyType: application/json
-description: "Tạo phòng chat mới giữa Buyer và Seller với shop_id mới -> trả 201 Created (gọi lại lần 2 sẽ thành 200 Dedupe)"
+description: Tạo phòng chat mới giữa Buyer và Seller với shop_id mới -> trả 201 Created (gọi lại lần 2 sẽ thành 200 Dedupe)
 headers:
-  - enabled: true
-    name: "Content-Type"
-    value: "application/json"
-    id: hdr_rq_p2cr01bs_0
-  - enabled: true
-    name: "X-User-ID"
-    value: "${[ buyer_id ]}"
-    id: hdr_rq_p2cr01bs_1
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2cr01bs_2
-  - enabled: true
-    name: "Idempotency-Key"
-    value: "idem-yaak-create-bs-01"
-    id: hdr_rq_p2cr01bs_3
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: hdr_rq_p2cr01bs_0
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2cr01bs_1
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2cr01bs_2
+- enabled: true
+  name: Idempotency-Key
+  value: idem-yaak-create-bs-01
+  id: hdr_rq_p2cr01bs_3
 method: POST
-name: "Tạo hội thoại Buyer & Seller mới (201)"
+name: Tạo hội thoại Buyer & Seller mới (201)
 sortPriority: 0.0
 url: ${[ base_url ]}/api/v1/conversations
 urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

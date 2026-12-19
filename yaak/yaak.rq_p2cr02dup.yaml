@@ -19,26 +19,44 @@ body:
       "shop_name": "Cửa hàng mẫu Taca"
     }
 bodyType: application/json
-description: "Gọi POST với đúng cặp Buyer + Seller + Shop mẫu đã có sẵn -> kỳ vọng 200 OK và trả về đúng conversation_id cũ"
+description: Gọi POST với đúng cặp Buyer + Seller + Shop mẫu đã có sẵn -> kỳ vọng 200 OK và trả về đúng conversation_id cũ
 headers:
-  - enabled: true
-    name: "Content-Type"
-    value: "application/json"
-    id: hdr_rq_p2cr02dup_0
-  - enabled: true
-    name: "X-User-ID"
-    value: "${[ buyer_id ]}"
-    id: hdr_rq_p2cr02dup_1
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2cr02dup_2
-  - enabled: true
-    name: "Idempotency-Key"
-    value: "idem-yaak-dedupe-01"
-    id: hdr_rq_p2cr02dup_3
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: hdr_rq_p2cr02dup_0
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2cr02dup_1
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2cr02dup_2
+- enabled: true
+  name: Idempotency-Key
+  value: idem-yaak-dedupe-01
+  id: hdr_rq_p2cr02dup_3
 method: POST
-name: "Gọi lại cặp Buyer & Seller cũ - Chống trùng lặp (200)"
+name: Gọi lại cặp Buyer & Seller cũ - Chống trùng lặp (200)
 sortPriority: 1.0
 url: ${[ base_url ]}/api/v1/conversations
 urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

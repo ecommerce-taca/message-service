@@ -19,22 +19,40 @@ body:
       "context_id": "prod-123"
     }
 bodyType: application/json
-description: "Kỳ vọng 400 MESSAGE_INVALID_INPUT vì ORDER_CONTEXT bắt buộc context_type=ORDER"
+description: Kỳ vọng 400 MESSAGE_INVALID_INPUT vì ORDER_CONTEXT bắt buộc context_type=ORDER
 headers:
-  - enabled: true
-    name: "Content-Type"
-    value: "application/json"
-    id: hdr_rq_p2cr06noc_0
-  - enabled: true
-    name: "X-User-ID"
-    value: "${[ buyer_id ]}"
-    id: hdr_rq_p2cr06noc_1
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2cr06noc_2
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: hdr_rq_p2cr06noc_0
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2cr06noc_1
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2cr06noc_2
 method: POST
-name: "Lỗi ORDER_CONTEXT sai context_type (400)"
+name: Lỗi ORDER_CONTEXT sai context_type (400)
 sortPriority: 5.0
 url: ${[ base_url ]}/api/v1/conversations
 urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

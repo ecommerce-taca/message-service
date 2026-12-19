@@ -21,22 +21,40 @@ body:
       "context_label": "Đơn hàng #TACA-20261219-01"
     }
 bodyType: application/json
-description: "Tạo hội thoại gắn đơn hàng (bắt buộc đủ shop_id + context_type=ORDER + context_id)"
+description: Tạo hội thoại gắn đơn hàng (bắt buộc đủ shop_id + context_type=ORDER + context_id)
 headers:
-  - enabled: true
-    name: "Content-Type"
-    value: "application/json"
-    id: hdr_rq_p2cr04ord_0
-  - enabled: true
-    name: "X-User-ID"
-    value: "${[ buyer_id ]}"
-    id: hdr_rq_p2cr04ord_1
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2cr04ord_2
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: hdr_rq_p2cr04ord_0
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2cr04ord_1
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2cr04ord_2
 method: POST
-name: "Tạo hội thoại gắn Đơn hàng - ORDER_CONTEXT (201)"
+name: Tạo hội thoại gắn Đơn hàng - ORDER_CONTEXT (201)
 sortPriority: 3.0
 url: ${[ base_url ]}/api/v1/conversations
 urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

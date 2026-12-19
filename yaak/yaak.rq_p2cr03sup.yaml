@@ -19,22 +19,40 @@ body:
       "context_label": "Hỗ trợ kiểm tra đơn giao chậm"
     }
 bodyType: application/json
-description: "Tạo hội thoại CSKH không cần shop_id, kèm context SUPPORT_TICKET"
+description: Tạo hội thoại CSKH không cần shop_id, kèm context SUPPORT_TICKET
 headers:
-  - enabled: true
-    name: "Content-Type"
-    value: "application/json"
-    id: hdr_rq_p2cr03sup_0
-  - enabled: true
-    name: "X-User-ID"
-    value: "${[ buyer_id ]}"
-    id: hdr_rq_p2cr03sup_1
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2cr03sup_2
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: hdr_rq_p2cr03sup_0
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2cr03sup_1
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2cr03sup_2
 method: POST
-name: "Tạo hội thoại Hỗ trợ - SUPPORT (201)"
+name: Tạo hội thoại Hỗ trợ - SUPPORT (201)
 sortPriority: 2.0
 url: ${[ base_url ]}/api/v1/conversations
 urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

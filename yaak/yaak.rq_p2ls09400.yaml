@@ -9,22 +9,40 @@ authentication: {}
 authenticationType: null
 body: {}
 bodyType: null
-description: "Kỳ vọng 400 MESSAGE_INVALID_INPUT khi size=101 vượt mức tối đa 100"
+description: Kỳ vọng 400 MESSAGE_INVALID_INPUT khi size=101 vượt mức tối đa 100
 headers:
-  - enabled: true
-    name: "X-User-ID"
-    value: "${[ buyer_id ]}"
-    id: hdr_rq_p2ls09400_0
-  - enabled: true
-    name: "X-User-Roles"
-    value: "BUYER"
-    id: hdr_rq_p2ls09400_1
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2ls09400_0
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2ls09400_1
 method: GET
-name: "Lỗi tham số sai - size vượt 100 (400)"
+name: Lỗi tham số sai - size vượt 100 (400)
 sortPriority: 8.0
 url: ${[ base_url ]}/api/v1/conversations
 urlParameters:
-  - enabled: true
-    name: "size"
-    value: "101"
-    id: qp_rq_p2ls09400_0
+- enabled: true
+  name: size
+  value: '101'
+  id: qp_rq_p2ls09400_0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto
