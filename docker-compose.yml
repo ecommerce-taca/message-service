@@ -17,7 +17,15 @@ services:
         condition: service_healthy
     command: >
       mongosh --host mongodb:27017 --eval "
-        try { rs.status(); } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongodb:27017' }] }); }
+        try {
+          const cfg = rs.conf();
+          if (cfg.members[0].host !== 'localhost:27017') {
+            cfg.members[0].host = 'localhost:27017';
+            rs.reconfig(cfg, { force: true });
+          }
+        } catch (e) {
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] });
+        }
       "
     restart: "no"
 
