@@ -1,8 +1,8 @@
 type: http_request
 model: http_request
 id: rq_convpost01
-createdAt: 2026-12-20T01:00:00
-updatedAt: 2026-12-20T01:00:00
+createdAt: 2026-12-19T18:05:00
+updatedAt: 2026-12-19T18:05:00
 workspaceId: wk_msgsvc0001
 folderId: fl_phase2conv
 authentication: {}

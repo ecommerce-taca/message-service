@@ -2,8 +2,8 @@ type: folder
 model: folder
 id: fl_phase2conv
 workspaceId: wk_msgsvc0001
-createdAt: 2026-12-20T01:00:00
-updatedAt: 2026-12-20T01:00:00
+createdAt: 2026-12-19T18:05:00
+updatedAt: 2026-12-19T18:05:00
 folderId: null
 authentication: {}
 authenticationType: null
