@@ -1,0 +1,23 @@
+type: workspace
+model: workspace
+id: wk_msgsvc0001
+createdAt: 2026-12-19T17:00:00
+updatedAt: 2026-12-19T17:00:00
+authentication: {}
+authenticationType: null
+description: Taca E-commerce Message Service — Spec-Driven API Collection (Git Sync YAML)
+headers:
+  - enabled: true
+    name: X-Request-ID
+    value: ${[ uuid.v4() ]}
+    id: hdr_req_id
+name: Message Service (Taca)
+encryptionKeyChallenge: null
+settingValidateCertificates: true
+settingFollowRedirects: true
+settingRequestTimeout: 0
+settingRequestMessageSize: 67108864
+settingDnsOverrides: []
+settingSendCookies: true
+settingStoreCookies: true
+settingHttpVersion: auto

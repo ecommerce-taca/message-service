@@ -1,0 +1,178 @@
+openapi: 3.1.0
+info:
+  title: Taca E-commerce — Message Service API
+  version: 0.1.0
+  description: Spec-Driven Design contract derived from ecommerce-taca/docs/message-docs/docs/api/message.md
+servers:
+  - url: http://localhost:8089
+    description: Local direct service
+  - url: http://localhost:8090
+    description: Local API Gateway
+paths:
+  /health/live:
+    get:
+      summary: Process-only liveness probe (M-API-12)
+      tags: [Health]
+      responses:
+        '200':
+          description: Service process is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /health/ready:
+    get:
+      summary: Readiness probe checking MongoDB, Kafka, and S3 config (M-API-12)
+      tags: [Health]
+      responses:
+        '200':
+          description: All dependencies ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: One or more dependencies unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/conversations:
+    get:
+      summary: List actor conversations (Phase 2)
+      tags: [Conversations]
+      responses:
+        '200': { description: Paginated conversation list }
+    post:
+      summary: Create or get deterministic conversation (Phase 2)
+      tags: [Conversations]
+      responses:
+        '201': { description: Conversation created or returned }
+  /api/v1/conversations/{conversationId}:
+    get:
+      summary: Get conversation detail (Phase 2)
+      tags: [Conversations]
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Conversation detail }
+  /api/v1/conversations/{conversationId}/messages:
+    get:
+      summary: Cursor-paginated message history (Phase 3)
+      tags: [Messages]
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Ordered messages }
+    post:
+      summary: Send message via REST (Phase 3)
+      tags: [Messages]
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '201': { description: Message persisted }
+  /api/v1/messages/{messageId}:
+    patch:
+      summary: Edit message within 15-min window with optimistic lock (Phase 3)
+      tags: [Messages]
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Message updated }
+    delete:
+      summary: Soft delete message with optimistic lock (Phase 3)
+      tags: [Messages]
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Message soft deleted }
+  /api/v1/conversations/{conversationId}/read:
+    patch:
+      summary: Update monotonic delivered/read cursors (Phase 3)
+      tags: [ReadState]
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Read state updated }
+  /api/v1/conversations/{conversationId}/attachments/upload-url:
+    post:
+      summary: Request presigned upload URL (Phase 4)
+      tags: [Attachments]
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '201': { description: Presigned upload URL issued }
+  /api/v1/attachments/{attachmentId}/complete:
+    post:
+      summary: Complete attachment upload and verify checksum/MIME (Phase 4)
+      tags: [Attachments]
+      parameters:
+        - name: attachmentId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Attachment verified }
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            status: { type: string, enum: [ok, degraded] }
+            checks: { type: object }
+        meta:
+          type: object
+          properties:
+            request_id: { type: string }
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, details, trace_id]
+          properties:
+            code:
+              type: string
+              enum:
+                - MESSAGE_INVALID_INPUT
+                - MESSAGE_UNAUTHENTICATED
+                - MESSAGE_FORBIDDEN
+                - CONVERSATION_NOT_FOUND
+                - CONVERSATION_CLOSED
+                - MESSAGE_NOT_FOUND
+                - MESSAGE_EDIT_EXPIRED
+                - MESSAGE_IDEMPOTENCY_CONFLICT
+                - MESSAGE_VERSION_CONFLICT
+                - MESSAGE_ATTACHMENT_INVALID
+                - MESSAGE_ATTACHMENT_LIMIT_EXCEEDED
+                - MESSAGE_RATE_LIMITED
+                - MESSAGE_DEPENDENCY_UNAVAILABLE
+                - MESSAGE_INTERNAL_ERROR
+            message: { type: string }
+            details: { type: object }
+            trace_id: { type: string }

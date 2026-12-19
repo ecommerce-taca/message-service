@@ -1,0 +1,30 @@
+type: environment
+model: environment
+id: ev_msgbase001
+workspaceId: wk_msgsvc0001
+createdAt: 2026-12-19T17:00:00
+updatedAt: 2026-12-19T17:00:00
+name: Global Variables
+public: true
+base: true
+parentModel: workspace
+parentId: null
+variables:
+  - enabled: true
+    name: base_url
+    value: http://localhost:8089
+    id: var_base_url
+  - enabled: true
+    name: buyer_id
+    value: usr-01912f10-0000-7000-8000-000000000001
+    id: var_buyer_id
+  - enabled: true
+    name: seller_id
+    value: usr-01912f20-0000-7000-8000-000000000002
+    id: var_seller_id
+  - enabled: true
+    name: shop_id
+    value: shop-01912f31-0000-7000-8000-000000000001
+    id: var_shop_id
+color: null
+sortPriority: 0.0

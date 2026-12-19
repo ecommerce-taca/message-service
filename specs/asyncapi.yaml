@@ -1,0 +1,24 @@
+asyncapi: 3.0.0
+info:
+  title: Taca E-commerce — Message Service Kafka Events
+  version: 0.1.0
+  description: Derived from docs/lld/message.md §6 and CONTRACT-MATRIX.md §8
+channels:
+  messageEvents:
+    address: message.events.v1
+    description: Domain lifecycle events (conversation.created/archived, message.created/edited/deleted, message.read)
+  messageDlq:
+    address: message.events.dlq.v1
+    description: Dead-letter queue after 3 retries (2s backoff)
+  notificationCommands:
+    address: notification.commands.v1
+    description: MESSAGE_RECEIVED command (template=message-received-v1, safe preview only)
+  authEvents:
+    address: auth.events.v1
+    description: Inbound user.status_changed and shop.status_changed
+  orderEvents:
+    address: order.events.v1
+    description: Inbound order.created and order.cancelled
+  catalogEvents:
+    address: catalog.events.v1
+    description: Inbound product.archived (Debezium header id supported)
