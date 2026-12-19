@@ -1,0 +1,52 @@
+type: http_request
+model: http_request
+id: rq_p2ls03bs
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2list0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: Chỉ trả về các hội thoại mua bán giữa Khách hàng và Shop
+headers:
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2ls03bs_0
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2ls03bs_1
+method: GET
+name: Lọc theo loại BUYER_SELLER (200)
+sortPriority: 2.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters:
+- enabled: true
+  name: status
+  value: ACTIVE
+  id: qp_rq_p2ls03bs_0
+- enabled: true
+  name: type
+  value: BUYER_SELLER
+  id: qp_rq_p2ls03bs_1
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

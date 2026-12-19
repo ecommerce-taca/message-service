@@ -1,0 +1,36 @@
+type: http_request
+model: http_request
+id: rq_p2dt07401
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2detl0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: Không gửi header X-User-ID -> 401 MESSAGE_UNAUTHENTICATED
+headers: []
+method: GET
+name: Lỗi chưa xác thực khi xem chi tiết (401)
+sortPriority: 6.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

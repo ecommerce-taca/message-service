@@ -22,7 +22,7 @@ npm run test:cov
 
 ## Yaak GUI / CLI Testing
 
-Open the `.yaak/` directory directly in **Yaak GUI** via **New Workspace → Open Folder** (Git Sync YAML), or run requests via `yaak` CLI. Every phase updates `.yaak/` with happy-path, edge-case, and error-case requests.
+Open the `yaak/` directory directly in **Yaak GUI** via **New Workspace → Open Folder** (Git Sync YAML), or run requests via `yaak` CLI. Every phase updates `yaak/` with happy-path, edge-case, and error-case requests.
 
 ## Specifications
 - `specs/openapi.yaml` — REST API contract

@@ -1,0 +1,48 @@
+type: http_request
+model: http_request
+id: rq_p2ls06arc
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2list0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: Chỉ trả về các hội thoại đã lưu trữ (ARCHIVED)
+headers:
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2ls06arc_0
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2ls06arc_1
+method: GET
+name: Lọc theo trạng thái ARCHIVED (200)
+sortPriority: 5.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters:
+- enabled: true
+  name: status
+  value: ARCHIVED
+  id: qp_rq_p2ls06arc_0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

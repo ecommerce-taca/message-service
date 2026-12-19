@@ -1,0 +1,44 @@
+type: http_request
+model: http_request
+id: rq_p2dt06404
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2detl0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: Truy vấn conversation_id không có trong DB -> 404 CONVERSATION_NOT_FOUND
+headers:
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2dt06404_0
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2dt06404_1
+method: GET
+name: Lỗi hội thoại không tồn tại (404)
+sortPriority: 5.0
+url: ${[ base_url ]}/api/v1/conversations/cv-khong-ton-tai-999
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

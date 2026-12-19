@@ -1,0 +1,44 @@
+type: http_request
+model: http_request
+id: rq_p2dt02slr
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2detl0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: Cùng hội thoại dài 24 tin nhưng xem bằng tài khoản Seller (đã đọc hết -> unread_count=0)
+headers:
+- enabled: true
+  name: X-User-ID
+  value: ${[ seller_id ]}
+  id: hdr_rq_p2dt02slr_0
+- enabled: true
+  name: X-User-Roles
+  value: SELLER
+  id: hdr_rq_p2dt02slr_1
+method: GET
+name: Chi tiết hội thoại dài 24 tin - Góc nhìn Seller (200)
+sortPriority: 1.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

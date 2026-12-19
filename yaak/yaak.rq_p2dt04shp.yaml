@@ -1,0 +1,48 @@
+type: http_request
+model: http_request
+id: rq_p2dt04shp
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2detl0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: Nhân viên quản lý shop không nằm trong participants nhưng có X-Shop-Scope khớp shop_id vẫn xem được (200)
+headers:
+- enabled: true
+  name: X-User-ID
+  value: usr-shop-staff-01
+  id: hdr_rq_p2dt04shp_0
+- enabled: true
+  name: X-User-Roles
+  value: SELLER_STAFF
+  id: hdr_rq_p2dt04shp_1
+- enabled: true
+  name: X-User-Shop-Scope
+  value: ${[ long_shop_id ]}
+  id: hdr_rq_p2dt04shp_2
+method: GET
+name: Chi tiết hội thoại - Quyền Nhân viên Shop Scope (200)
+sortPriority: 3.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

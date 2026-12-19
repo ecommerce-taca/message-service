@@ -1,4 +1,4 @@
-import { DynamicModule, Module } from '@nestjs/common';
+import { DynamicModule, Global, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import { loadAppConfig } from '../config/app-config';
@@ -32,6 +32,7 @@ export const MESSAGE_MONGOOSE_MODELS = [
   { name: OutboxEvent.name, schema: OutboxEventSchema },
 ];
 
+@Global()
 @Module({})
 export class DatabaseModule {
   static forRoot(uri?: string): DynamicModule {

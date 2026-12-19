@@ -1,0 +1,13 @@
+type: folder
+model: folder
+id: fl_phase2conv
+workspaceId: wk_msgsvc0001
+createdAt: 2026-12-19T18:05:00
+updatedAt: 2026-12-19T18:05:00
+folderId: null
+authentication: {}
+authenticationType: null
+description: Phase 2 — Conversations & Participants REST API (GET/POST /api/v1/conversations)
+headers: []
+name: 02 - Conversations
+sortPriority: 2.0

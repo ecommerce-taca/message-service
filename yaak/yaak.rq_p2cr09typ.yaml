@@ -1,0 +1,55 @@
+type: http_request
+model: http_request
+id: rq_p2cr09typ
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2post0001
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "type": "GROUP_CHAT",
+      "participant_user_ids": [
+        "${[ seller_id ]}"
+      ]
+    }
+bodyType: application/json
+description: Kỳ vọng 400 MESSAGE_INVALID_INPUT khi gửi type không thuộc enum cho phép
+headers:
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: hdr_rq_p2cr09typ_0
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2cr09typ_1
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2cr09typ_2
+method: POST
+name: Lỗi loại hội thoại không hợp lệ (400)
+sortPriority: 8.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

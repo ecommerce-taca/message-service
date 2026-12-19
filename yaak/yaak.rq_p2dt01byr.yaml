@@ -1,0 +1,44 @@
+type: http_request
+model: http_request
+id: rq_p2dt01byr
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2detl0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: Xem chi tiết hội thoại dài vừa inject (Anker 737, 24 tin nhắn, Buyer còn 3 tin chưa đọc -> unread_count=3)
+headers:
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: hdr_rq_p2dt01byr_0
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: hdr_rq_p2dt01byr_1
+method: GET
+name: Chi tiết hội thoại dài 24 tin - Góc nhìn Buyer (200)
+sortPriority: 0.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto
