@@ -1,0 +1,40 @@
+type: http_request
+model: http_request
+id: rq_p2cr06noc
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2post0001
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "type": "ORDER_CONTEXT",
+      "participant_user_ids": [
+        "${[ seller_id ]}"
+      ],
+      "shop_id": "${[ shop_id ]}",
+      "context_type": "PRODUCT",
+      "context_id": "prod-123"
+    }
+bodyType: application/json
+description: "Kỳ vọng 400 MESSAGE_INVALID_INPUT vì ORDER_CONTEXT bắt buộc context_type=ORDER"
+headers:
+  - enabled: true
+    name: "Content-Type"
+    value: "application/json"
+    id: hdr_rq_p2cr06noc_0
+  - enabled: true
+    name: "X-User-ID"
+    value: "${[ buyer_id ]}"
+    id: hdr_rq_p2cr06noc_1
+  - enabled: true
+    name: "X-User-Roles"
+    value: "BUYER"
+    id: hdr_rq_p2cr06noc_2
+method: POST
+name: "Lỗi ORDER_CONTEXT sai context_type (400)"
+sortPriority: 5.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters: []

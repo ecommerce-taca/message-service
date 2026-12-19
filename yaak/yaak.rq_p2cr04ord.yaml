@@ -1,0 +1,42 @@
+type: http_request
+model: http_request
+id: rq_p2cr04ord
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2post0001
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "type": "ORDER_CONTEXT",
+      "participant_user_ids": [
+        "${[ seller_id ]}"
+      ],
+      "shop_id": "${[ shop_id ]}",
+      "shop_name": "Cửa hàng mẫu Taca",
+      "context_type": "ORDER",
+      "context_id": "order-yaak-20261219-01",
+      "context_label": "Đơn hàng #TACA-20261219-01"
+    }
+bodyType: application/json
+description: "Tạo hội thoại gắn đơn hàng (bắt buộc đủ shop_id + context_type=ORDER + context_id)"
+headers:
+  - enabled: true
+    name: "Content-Type"
+    value: "application/json"
+    id: hdr_rq_p2cr04ord_0
+  - enabled: true
+    name: "X-User-ID"
+    value: "${[ buyer_id ]}"
+    id: hdr_rq_p2cr04ord_1
+  - enabled: true
+    name: "X-User-Roles"
+    value: "BUYER"
+    id: hdr_rq_p2cr04ord_2
+method: POST
+name: "Tạo hội thoại gắn Đơn hàng - ORDER_CONTEXT (201)"
+sortPriority: 3.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters: []

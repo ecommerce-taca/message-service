@@ -1,0 +1,30 @@
+type: http_request
+model: http_request
+id: rq_p2ls09400
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2list0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "Kỳ vọng 400 MESSAGE_INVALID_INPUT khi size=101 vượt mức tối đa 100"
+headers:
+  - enabled: true
+    name: "X-User-ID"
+    value: "${[ buyer_id ]}"
+    id: hdr_rq_p2ls09400_0
+  - enabled: true
+    name: "X-User-Roles"
+    value: "BUYER"
+    id: hdr_rq_p2ls09400_1
+method: GET
+name: "Lỗi tham số sai - size vượt 100 (400)"
+sortPriority: 8.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters:
+  - enabled: true
+    name: "size"
+    value: "101"
+    id: qp_rq_p2ls09400_0

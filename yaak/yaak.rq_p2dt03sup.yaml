@@ -1,0 +1,26 @@
+type: http_request
+model: http_request
+id: rq_p2dt03sup
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2detl0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "Nhân viên CSKH không nằm trong participants nhưng có role SUPPORT_AGENT vẫn xem được (200)"
+headers:
+  - enabled: true
+    name: "X-User-ID"
+    value: "usr-support-audit-01"
+    id: hdr_rq_p2dt03sup_0
+  - enabled: true
+    name: "X-User-Roles"
+    value: "SUPPORT_AGENT"
+    id: hdr_rq_p2dt03sup_1
+method: GET
+name: "Chi tiết hội thoại - Quyền Support Agent (200)"
+sortPriority: 2.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}
+urlParameters: []

@@ -1,0 +1,37 @@
+type: http_request
+model: http_request
+id: rq_p2cr08slf
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2post0001
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "type": "SUPPORT",
+      "participant_user_ids": [
+        "${[ buyer_id ]}"
+      ]
+    }
+bodyType: application/json
+description: "Kỳ vọng 400 MESSAGE_INVALID_INPUT vì hội thoại cần tối thiểu 2 người khác nhau"
+headers:
+  - enabled: true
+    name: "Content-Type"
+    value: "application/json"
+    id: hdr_rq_p2cr08slf_0
+  - enabled: true
+    name: "X-User-ID"
+    value: "${[ buyer_id ]}"
+    id: hdr_rq_p2cr08slf_1
+  - enabled: true
+    name: "X-User-Roles"
+    value: "BUYER"
+    id: hdr_rq_p2cr08slf_2
+method: POST
+name: "Lỗi tự tạo hội thoại với chính mình (400)"
+sortPriority: 7.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters: []

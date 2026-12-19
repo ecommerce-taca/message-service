@@ -1,0 +1,13 @@
+type: folder
+model: folder
+id: fl_p2list0001
+workspaceId: wk_msgsvc0001
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+folderId: fl_phase2conv
+authentication: {}
+authenticationType: null
+description: "GET /api/v1/conversations — Lọc theo loại, trạng thái, góc nhìn Buyer/Seller, phân trang và lỗi"
+headers: []
+name: "01 - Danh sách hội thoại"
+sortPriority: 0.0

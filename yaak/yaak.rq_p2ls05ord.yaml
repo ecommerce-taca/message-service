@@ -1,0 +1,34 @@
+type: http_request
+model: http_request
+id: rq_p2ls05ord
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2list0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "Chỉ trả về các hội thoại gắn trực tiếp với đơn hàng"
+headers:
+  - enabled: true
+    name: "X-User-ID"
+    value: "${[ buyer_id ]}"
+    id: hdr_rq_p2ls05ord_0
+  - enabled: true
+    name: "X-User-Roles"
+    value: "BUYER"
+    id: hdr_rq_p2ls05ord_1
+method: GET
+name: "Lọc theo loại ORDER_CONTEXT (200)"
+sortPriority: 4.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters:
+  - enabled: true
+    name: "status"
+    value: "ACTIVE"
+    id: qp_rq_p2ls05ord_0
+  - enabled: true
+    name: "type"
+    value: "ORDER_CONTEXT"
+    id: qp_rq_p2ls05ord_1

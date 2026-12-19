@@ -1,0 +1,13 @@
+type: folder
+model: folder
+id: fl_p2detl0001
+workspaceId: wk_msgsvc0001
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+folderId: fl_phase2conv
+authentication: {}
+authenticationType: null
+description: "GET /api/v1/conversations/:id — Buyer, Seller, Support Agent, Shop Scope, 403/404/401"
+headers: []
+name: "03 - Xem chi tiết & Phân quyền"
+sortPriority: 2.0

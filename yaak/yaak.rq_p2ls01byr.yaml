@@ -1,0 +1,38 @@
+type: http_request
+model: http_request
+id: rq_p2ls01byr
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2list0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "Lấy toàn bộ hội thoại ACTIVE của Buyer (bao gồm hội thoại dài 24 tin với unread_count=3)"
+headers:
+  - enabled: true
+    name: "X-User-ID"
+    value: "${[ buyer_id ]}"
+    id: hdr_rq_p2ls01byr_0
+  - enabled: true
+    name: "X-User-Roles"
+    value: "BUYER"
+    id: hdr_rq_p2ls01byr_1
+method: GET
+name: "Danh sách của Buyer - Mặc định ACTIVE (200)"
+sortPriority: 0.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters:
+  - enabled: true
+    name: "status"
+    value: "ACTIVE"
+    id: qp_rq_p2ls01byr_0
+  - enabled: true
+    name: "page"
+    value: "1"
+    id: qp_rq_p2ls01byr_1
+  - enabled: true
+    name: "size"
+    value: "20"
+    id: qp_rq_p2ls01byr_2

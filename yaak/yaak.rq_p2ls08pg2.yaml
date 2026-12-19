@@ -1,0 +1,38 @@
+type: http_request
+model: http_request
+id: rq_p2ls08pg2
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2list0001
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: "Kiểm tra trang 2 không bị trùng hội thoại với trang 1"
+headers:
+  - enabled: true
+    name: "X-User-ID"
+    value: "${[ buyer_id ]}"
+    id: hdr_rq_p2ls08pg2_0
+  - enabled: true
+    name: "X-User-Roles"
+    value: "BUYER"
+    id: hdr_rq_p2ls08pg2_1
+method: GET
+name: "Phân trang - Trang 2 mỗi trang 2 (200)"
+sortPriority: 7.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters:
+  - enabled: true
+    name: "status"
+    value: "ACTIVE"
+    id: qp_rq_p2ls08pg2_0
+  - enabled: true
+    name: "page"
+    value: "2"
+    id: qp_rq_p2ls08pg2_1
+  - enabled: true
+    name: "size"
+    value: "2"
+    id: qp_rq_p2ls08pg2_2

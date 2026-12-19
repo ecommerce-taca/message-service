@@ -1,0 +1,43 @@
+type: http_request
+model: http_request
+id: rq_p2cr01bs
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2post0001
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "type": "BUYER_SELLER",
+      "participant_user_ids": [
+        "${[ seller_id ]}"
+      ],
+      "shop_id": "shop-yaak-demo-01",
+      "shop_name": "Anker Official Demo"
+    }
+bodyType: application/json
+description: "Tạo phòng chat mới giữa Buyer và Seller với shop_id mới -> trả 201 Created (gọi lại lần 2 sẽ thành 200 Dedupe)"
+headers:
+  - enabled: true
+    name: "Content-Type"
+    value: "application/json"
+    id: hdr_rq_p2cr01bs_0
+  - enabled: true
+    name: "X-User-ID"
+    value: "${[ buyer_id ]}"
+    id: hdr_rq_p2cr01bs_1
+  - enabled: true
+    name: "X-User-Roles"
+    value: "BUYER"
+    id: hdr_rq_p2cr01bs_2
+  - enabled: true
+    name: "Idempotency-Key"
+    value: "idem-yaak-create-bs-01"
+    id: hdr_rq_p2cr01bs_3
+method: POST
+name: "Tạo hội thoại Buyer & Seller mới (201)"
+sortPriority: 0.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters: []

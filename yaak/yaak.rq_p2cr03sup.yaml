@@ -1,0 +1,40 @@
+type: http_request
+model: http_request
+id: rq_p2cr03sup
+createdAt: 2026-12-19T19:00:00
+updatedAt: 2026-12-19T19:00:00
+workspaceId: wk_msgsvc0001
+folderId: fl_p2post0001
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "type": "SUPPORT",
+      "participant_user_ids": [
+        "${[ support_id ]}"
+      ],
+      "context_type": "SUPPORT_TICKET",
+      "context_id": "ticket-yaak-001",
+      "context_label": "Hỗ trợ kiểm tra đơn giao chậm"
+    }
+bodyType: application/json
+description: "Tạo hội thoại CSKH không cần shop_id, kèm context SUPPORT_TICKET"
+headers:
+  - enabled: true
+    name: "Content-Type"
+    value: "application/json"
+    id: hdr_rq_p2cr03sup_0
+  - enabled: true
+    name: "X-User-ID"
+    value: "${[ buyer_id ]}"
+    id: hdr_rq_p2cr03sup_1
+  - enabled: true
+    name: "X-User-Roles"
+    value: "BUYER"
+    id: hdr_rq_p2cr03sup_2
+method: POST
+name: "Tạo hội thoại Hỗ trợ - SUPPORT (201)"
+sortPriority: 2.0
+url: ${[ base_url ]}/api/v1/conversations
+urlParameters: []
