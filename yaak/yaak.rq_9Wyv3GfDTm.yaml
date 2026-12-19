@@ -1,0 +1,54 @@
+type: http_request
+model: http_request
+id: rq_9Wyv3GfDTm
+createdAt: 2026-12-19T20:48:36.821551151
+updatedAt: 2026-12-19T20:48:36.821551572
+workspaceId: wk_msgsvc0001
+folderId: fl_4pEgM3xGQP
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "content_type": "application/x-msdownload",
+      "size_bytes": 1024,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: X-User-Id
+  value: ${[buyer_id]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+method: POST
+name: Lỗi định dạng tệp không hỗ trợ - .exe (400)
+sortPriority: 20.0
+url: ${[base_url]}/api/v1/conversations/${[conv_buyer_seller_id]}/attachments/upload-url
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

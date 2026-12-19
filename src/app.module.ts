@@ -2,10 +2,12 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { CommonModule } from './common/common.module';
 import { RequestContextMiddleware } from './common/observability/request-context.middleware';
+import { AttachmentsModule } from './attachments/attachments.module';
 import { ConversationsModule } from './conversations/conversations.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { MessagesModule } from './messages/messages.module';
+import { MessagingModule } from './messaging/messaging.module';
 import { RealtimeModule } from './realtime/realtime.module';
 
 @Module({
@@ -19,6 +21,8 @@ import { RealtimeModule } from './realtime/realtime.module';
     HealthModule,
     ConversationsModule,
     MessagesModule,
+    AttachmentsModule,
+    MessagingModule,
   ],
 })
 export class AppModule implements NestModule {

@@ -1,0 +1,57 @@
+type: http_request
+model: http_request
+id: rq_tuFyZBUqXp
+createdAt: 2026-12-19T20:48:39.676858598
+updatedAt: 2026-12-19T20:48:39.676858918
+workspaceId: wk_msgsvc0001
+folderId: fl_4pEgM3xGQP
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "object_key": "conversations/cv-01912fc0-0000-7000-8000-000000000001/att-01912fc7-0000-7000-8000-000000000001.jpg",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: X-User-Id
+  value: ${[seller_id]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: SELLER
+  id: null
+- enabled: true
+  name: X-Shop-Id
+  value: ${[shop_id]}
+  id: null
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+method: POST
+name: Lỗi người khác xác nhận upload hộ (403)
+sortPriority: 90.0
+url: ${[base_url]}/api/v1/attachments/att-01912fc7-0000-7000-8000-000000000001/complete
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

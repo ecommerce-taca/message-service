@@ -1,0 +1,34 @@
+type: folder
+model: folder
+id: fl_4pEgM3xGQP
+createdAt: 2026-12-19T20:48:35.450167095
+updatedAt: 2026-12-19T20:48:35.450167673
+workspaceId: wk_msgsvc0001
+folderId: null
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: 04 - Tệp đính kèm (S3/MinIO)
+sortPriority: 0.0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingRequestMessageSize:
+  enabled: false
+  value: 67108864
+settingHttpVersion:
+  enabled: false
+  value: auto

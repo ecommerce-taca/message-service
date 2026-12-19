@@ -13,6 +13,6 @@ import { ConversationsController } from './presentation/conversations.controller
       useClass: MongoConversationRepository,
     },
   ],
-  exports: [ConversationsService],
+  exports: [ConversationsService, CONVERSATION_REPOSITORY_PORT],
 })
 export class ConversationsModule {}

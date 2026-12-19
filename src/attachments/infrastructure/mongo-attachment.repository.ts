@@ -1,0 +1,57 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { AttachmentStatus } from '../../database/domain/enums';
+import {
+  MessageAttachment,
+  MessageAttachmentDocument,
+} from '../../database/infrastructure/schemas/message-attachment.schema';
+import { AttachmentRepositoryPort } from '../domain/attachment.repository.port';
+import { PersistedAttachmentDoc } from '../domain/attachment.types';
+
+@Injectable()
+export class MongoAttachmentRepository implements AttachmentRepositoryPort {
+  constructor(
+    @InjectModel(MessageAttachment.name)
+    private readonly attachmentModel: Model<MessageAttachmentDocument>,
+  ) {}
+
+  async createUploadingAttachment(doc: {
+    _id: string;
+    media_id: string;
+    conversation_id: string;
+    uploader_id: string;
+    object_key: string;
+    content_type: string;
+    size_bytes: number;
+    sha256: string;
+  }): Promise<PersistedAttachmentDoc> {
+    const created = await this.attachmentModel.create({
+      ...doc,
+      message_id: null,
+      status: AttachmentStatus.UPLOADING,
+      sort_order: 0,
+    });
+    return created.toObject() as PersistedAttachmentDoc;
+  }
+
+  async findById(attachmentId: string): Promise<PersistedAttachmentDoc | null> {
+    const found = await this.attachmentModel.findById(attachmentId).lean<PersistedAttachmentDoc>().exec();
+    return found ?? null;
+  }
+
+  async updateStatus(
+    attachmentId: string,
+    status: AttachmentStatus,
+  ): Promise<PersistedAttachmentDoc | null> {
+    const updated = await this.attachmentModel
+      .findByIdAndUpdate(
+        attachmentId,
+        { $set: { status, updated_at: new Date() } },
+        { new: true },
+      )
+      .lean<PersistedAttachmentDoc>()
+      .exec();
+    return updated ?? null;
+  }
+}

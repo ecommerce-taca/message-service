@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_bdMnD9jdAB
 createdAt: 2026-12-19T19:13:07.453999498
-updatedAt: 2026-12-19T19:13:07.453999901
+updatedAt: 2026-12-19T20:27:44.831562812
 workspaceId: wk_msgsvc0001
 folderId: fl_qMaHeKMKuQ
 authentication: {}
@@ -34,7 +34,7 @@ headers:
   id: null
 method: POST
 name: Gửi tin nhắn mới vào hội thoại dài (201)
-sortPriority: 0.0
+sortPriority: 0.3333333333333333
 url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}/messages
 urlParameters: []
 settingSendCookies:
