@@ -1,0 +1,53 @@
+type: http_request
+model: http_request
+id: rq_gfWTpRvqNE
+createdAt: 2026-12-19T19:13:16.988924296
+updatedAt: 2026-12-19T19:13:16.988924579
+workspaceId: wk_msgsvc0001
+folderId: fl_WJnxjAHMqk
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "last_read_sequence": 10,
+      "delivered_sequence": 10
+    }
+bodyType: application/json
+description: Cursor chỉ tăng (monotonic) -> gửi 10 nhưng server vẫn giữ nguyên >= 24
+headers:
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+method: PATCH
+name: 'Thử lùi cursor về tin #10 - Giữ nguyên đơn điệu (200)'
+sortPriority: 1.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}/read
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

@@ -1,0 +1,34 @@
+type: folder
+model: folder
+id: fl_YaLgMFaKP8
+createdAt: 2026-12-19T19:13:00.606029918
+updatedAt: 2026-12-19T19:13:00.606034197
+workspaceId: wk_msgsvc0001
+folderId: fl_Bo8rAyxtTK
+authentication: {}
+authenticationType: null
+description: GET /api/v1/conversations/:id/messages
+headers: []
+name: 01 - Lịch sử tin nhắn (Cursor)
+sortPriority: 0.0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingRequestMessageSize:
+  enabled: false
+  value: 67108864
+settingHttpVersion:
+  enabled: false
+  value: auto

@@ -1,0 +1,52 @@
+type: http_request
+model: http_request
+id: rq_2Lu4HkGwGK
+createdAt: 2026-12-19T19:13:04.086136766
+updatedAt: 2026-12-19T19:13:04.086137167
+workspaceId: wk_msgsvc0001
+folderId: fl_YaLgMFaKP8
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: 'Dùng after_sequence=10&limit=5 để lấy tin #11..#15 (phục vụ reconnect WebSocket)'
+headers:
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+method: GET
+name: 'Phân trang tiến - Sau tin #10 lấy 5 tin (200)'
+sortPriority: 2.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}/messages
+urlParameters:
+- enabled: true
+  name: after_sequence
+  value: '10'
+  id: null
+- enabled: true
+  name: limit
+  value: '5'
+  id: null
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

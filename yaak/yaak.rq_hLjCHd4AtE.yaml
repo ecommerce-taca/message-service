@@ -1,0 +1,48 @@
+type: http_request
+model: http_request
+id: rq_hLjCHd4AtE
+createdAt: 2026-12-19T19:13:05.803011160
+updatedAt: 2026-12-19T19:13:05.803011528
+workspaceId: wk_msgsvc0001
+folderId: fl_YaLgMFaKP8
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: Kỳ vọng 400 MESSAGE_INVALID_INPUT khi limit=101
+headers:
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+method: GET
+name: Lỗi limit vượt quá 100 (400)
+sortPriority: 5.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}/messages
+urlParameters:
+- enabled: true
+  name: limit
+  value: '101'
+  id: null
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

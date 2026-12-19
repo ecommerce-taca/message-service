@@ -1,0 +1,52 @@
+type: http_request
+model: http_request
+id: rq_ry3ZJZimwv
+createdAt: 2026-12-19T19:13:16.414491222
+updatedAt: 2026-12-19T19:13:16.414492025
+workspaceId: wk_msgsvc0001
+folderId: fl_WJnxjAHMqk
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "last_read_sequence": 24
+    }
+bodyType: application/json
+description: Nâng last_read_sequence lên 24 -> unread_count giảm về 0, delivered_sequence tự nâng theo
+headers:
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+method: PATCH
+name: 'Cập nhật đã đọc tới tin #24 - Buyer đọc hết (200)'
+sortPriority: 0.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}/read
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto
