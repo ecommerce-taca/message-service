@@ -1,0 +1,34 @@
+type: folder
+model: folder
+id: fl_Bo8rAyxtTK
+createdAt: 2026-12-19T19:13:00.021528238
+updatedAt: 2026-12-19T19:13:00.021529332
+workspaceId: wk_msgsvc0001
+folderId: null
+authentication: {}
+authenticationType: null
+description: Phase 3 — Lịch sử cursor, Gửi + Idempotency, Sửa 15 phút + Optimistic Lock, Thu hồi mềm & Trạng thái đọc
+headers: []
+name: 03 - Quản lý Tin nhắn & Đã đọc
+sortPriority: 3.0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingRequestMessageSize:
+  enabled: false
+  value: 67108864
+settingHttpVersion:
+  enabled: false
+  value: auto

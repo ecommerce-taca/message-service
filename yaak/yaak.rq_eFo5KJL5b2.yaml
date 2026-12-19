@@ -1,0 +1,52 @@
+type: http_request
+model: http_request
+id: rq_eFo5KJL5b2
+createdAt: 2026-12-19T19:13:17.520350874
+updatedAt: 2026-12-19T19:13:17.520351341
+workspaceId: wk_msgsvc0001
+folderId: fl_WJnxjAHMqk
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "delivered_sequence": 24
+    }
+bodyType: application/json
+description: Chỉ cập nhật mốc đã nhận (delivered) cho Seller
+headers:
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+- enabled: true
+  name: X-User-ID
+  value: ${[ seller_id ]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: SELLER
+  id: null
+method: PATCH
+name: Cập nhật chỉ delivered_sequence - Đã nhận (200)
+sortPriority: 2.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}/read
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

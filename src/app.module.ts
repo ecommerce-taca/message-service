@@ -5,6 +5,8 @@ import { RequestContextMiddleware } from './common/observability/request-context
 import { ConversationsModule } from './conversations/conversations.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { MessagesModule } from './messages/messages.module';
+import { RealtimeModule } from './realtime/realtime.module';
 
 @Module({
   imports: [
@@ -13,8 +15,10 @@ import { HealthModule } from './health/health.module';
     }),
     CommonModule,
     DatabaseModule.forRoot(),
+    RealtimeModule,
     HealthModule,
     ConversationsModule,
+    MessagesModule,
   ],
 })
 export class AppModule implements NestModule {

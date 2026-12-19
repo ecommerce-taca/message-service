@@ -1,0 +1,19 @@
+export type WsEventName =
+  | 'conversation.join'
+  | 'message.send'
+  | 'message.created'
+  | 'message.edited'
+  | 'message.deleted'
+  | 'message.ack'
+  | 'message.delivered'
+  | 'message.read'
+  | 'message.typing'
+  | 'conversation.sync'
+  | 'error';
+
+export interface RealtimeEventEnvelope<T = Record<string, unknown>> {
+  event: WsEventName;
+  data: T;
+  trace_id: string;
+  timestamp: string;
+}

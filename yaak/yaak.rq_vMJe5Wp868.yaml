@@ -1,0 +1,56 @@
+type: http_request
+model: http_request
+id: rq_vMJe5Wp868
+createdAt: 2026-12-19T19:13:08.675902228
+updatedAt: 2026-12-19T19:13:08.675902679
+workspaceId: wk_msgsvc0001
+folderId: fl_qMaHeKMKuQ
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "body": "Nội dung cố tình đổi khác để test conflict"
+    }
+bodyType: application/json
+description: Kỳ vọng 409 MESSAGE_IDEMPOTENCY_CONFLICT vì cùng key nhưng body khác
+headers:
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+- enabled: true
+  name: Idempotency-Key
+  value: idem-yaak-msg-001
+  id: null
+method: POST
+name: Lỗi trùng Idempotency-Key nhưng khác nội dung (409)
+sortPriority: 2.0
+url: ${[ base_url ]}/api/v1/conversations/${[ long_conv_id ]}/messages
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

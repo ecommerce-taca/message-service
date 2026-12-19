@@ -1,0 +1,34 @@
+type: folder
+model: folder
+id: fl_4RHWWLK5gM
+createdAt: 2026-12-19T19:13:01.773876662
+updatedAt: 2026-12-19T19:13:01.773880370
+workspaceId: wk_msgsvc0001
+folderId: fl_Bo8rAyxtTK
+authentication: {}
+authenticationType: null
+description: PATCH & DELETE /api/v1/messages/:id
+headers: []
+name: 03 - Sửa & Thu hồi tin nhắn
+sortPriority: 2.0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingRequestMessageSize:
+  enabled: false
+  value: 67108864
+settingHttpVersion:
+  enabled: false
+  value: auto

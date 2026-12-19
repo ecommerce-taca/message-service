@@ -1,0 +1,58 @@
+type: http_request
+model: http_request
+id: rq_oJtoeoehTn
+createdAt: 2026-12-19T19:13:11.155538954
+updatedAt: 2026-12-19T19:13:11.155539429
+workspaceId: wk_msgsvc0001
+folderId: fl_qMaHeKMKuQ
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "attachment_ids": [
+        "att-01912fc7-0000-7000-8000-000000000002"
+      ]
+    }
+bodyType: application/json
+description: Kỳ vọng 400 MESSAGE_ATTACHMENT_INVALID
+headers:
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+- enabled: true
+  name: X-User-ID
+  value: ${[ buyer_id ]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+- enabled: true
+  name: Idempotency-Key
+  value: idem-yaak-att-scan-01
+  id: null
+method: POST
+name: Lỗi đính kèm chưa READY - đang SCANNING (400)
+sortPriority: 6.0
+url: ${[ base_url ]}/api/v1/conversations/${[ conv_buyer_seller_id ]}/messages
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto
