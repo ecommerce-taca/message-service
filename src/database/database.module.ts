@@ -1,5 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { Connection } from 'mongoose';
 import { loadAppConfig } from '../config/app-config';
 import {
   Conversation,
@@ -48,6 +49,14 @@ export class DatabaseModule {
           autoIndex: false,
           lazyConnection: true,
           serverSelectionTimeoutMS: 3000,
+          connectionFactory: (connection: Connection) => {
+            // Note: @nestjs/mongoose skips onConnectionCreate when lazyConnection=true,
+            // so we attach error & rejection handlers in connectionFactory to prevent Node from crashing
+            // when MongoDB is temporarily unreachable (/health/ready reports 503 cleanly).
+            connection.on('error', () => undefined);
+            void connection.asPromise().catch(() => undefined);
+            return connection;
+          },
         }),
         MongooseModule.forFeature(MESSAGE_MONGOOSE_MODELS),
       ],
