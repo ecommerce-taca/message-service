@@ -1,0 +1,53 @@
+type: http_request
+model: http_request
+id: rq_QbQPjMFTx8
+createdAt: 2026-12-19T20:48:40.448362315
+updatedAt: 2026-12-19T20:48:40.448362697
+workspaceId: wk_msgsvc0001
+folderId: fl_4pEgM3xGQP
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "object_key": "conversations/x/y.png",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: X-User-Id
+  value: ${[buyer_id]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+method: POST
+name: Lỗi xác nhận đính kèm không tồn tại (400)
+sortPriority: 110.0
+url: ${[base_url]}/api/v1/attachments/att-khong-ton-tai/complete
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

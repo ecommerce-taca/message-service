@@ -1,0 +1,41 @@
+type: http_request
+model: http_request
+id: rq_F9RVMFCSjk
+createdAt: 2026-12-20T03:45:35.463891009
+updatedAt: 2026-12-20T03:45:35.463891657
+workspaceId: wk_msgsvc0001
+folderId: fl_4pEgM3xGQP
+authentication: {}
+authenticationType: null
+body:
+  filePath: /home/tankhangkm12/projects/ptithcm/TacaEcommerce/message-service/test/fixtures/sample-upload.png
+bodyType: binary
+description: ''
+headers:
+- enabled: true
+  name: Content-Type
+  value: image/png
+  id: null
+method: PUT
+name: Bước 2 - Upload ảnh mẫu PNG lên MinIO (PUT 200)
+sortPriority: -20.0
+url: ${[ response.body.path(request='rq_VKLZMjvqhe', path='$.data.upload_url', behavior='smart') ]}
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

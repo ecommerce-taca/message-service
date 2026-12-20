@@ -1,0 +1,53 @@
+type: http_request
+model: http_request
+id: rq_XW5rDnNFSK
+createdAt: 2026-12-20T03:45:35.920025942
+updatedAt: 2026-12-20T03:45:35.920026416
+workspaceId: wk_msgsvc0001
+folderId: fl_4pEgM3xGQP
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "object_key": "${[ response.body.path(request='rq_VKLZMjvqhe', path='$.data.object_key', behavior='smart') ]}",
+      "sha256": "a9730c5f35f4b8f5bfd53331346d22299d9b4cbe642ec2a76fc6b6027c8d53d0"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: X-User-Id
+  value: ${[buyer_id]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+method: POST
+name: Bước 3 - Xác nhận hoàn tất upload ảnh mẫu (200 READY)
+sortPriority: -10.0
+url: ${[base_url]}/api/v1/attachments/${[ response.body.path(request='rq_VKLZMjvqhe', path='$.data.attachment_id', behavior='smart') ]}/complete
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

@@ -57,7 +57,7 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
 
   minio:
-    image: minio/minio:latest
+    image: public.ecr.aws/r1l6m5k6/quay.io/minio/minio:RELEASE.2024-07-04T14-25-45Z
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
