@@ -1,7 +1,8 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 import { generateUuidV7 } from '../../common/utils/uuidv7';
+import { APP_CONFIG, AppConfig, loadAppConfig } from '../../config/app-config';
 import {
   BroadcastUsersAndShopParams,
   RealtimeBroadcasterPort,
@@ -9,7 +10,7 @@ import {
 import { RealtimeEventEnvelope } from '../domain/realtime.types';
 import { InMemoryRealtimeHub } from './in-memory-realtime-hub';
 
-const REALTIME_CHANNEL = 'taca:message-service:realtime';
+const DEFAULT_REALTIME_CHANNEL = 'taca:message-service:realtime';
 
 interface RedisRealtimePayload {
   origin_instance_id: string;
@@ -27,6 +28,7 @@ export class RedisRealtimeBridge
 {
   private readonly logger = new Logger(RedisRealtimeBridge.name);
   private readonly instanceId = `pod-${generateUuidV7()}`;
+  private readonly realtimeChannel: string;
   private pubClient: Redis | null = null;
   private subClient: Redis | null = null;
   private isReady = false;
@@ -34,7 +36,15 @@ export class RedisRealtimeBridge
   constructor(
     private readonly localHub: InMemoryRealtimeHub,
     @Optional() private readonly configService?: ConfigService,
-  ) {}
+    @Optional() @Inject(APP_CONFIG) appConfig?: AppConfig,
+  ) {
+    const resolvedConfig = appConfig ?? loadAppConfig(process.env);
+    this.realtimeChannel = (
+      this.configService?.get<string>('REDIS_REALTIME_CHANNEL') ??
+      resolvedConfig.redisRealtimeChannel ??
+      DEFAULT_REALTIME_CHANNEL
+    ).trim();
+  }
 
   onModuleInit(): void {
     const nodeEnv = this.configService?.get<string>('NODE_ENV') ?? process.env.NODE_ENV;
@@ -142,7 +152,7 @@ export class RedisRealtimeBridge
     if (!this.isReady || !this.pubClient) {
       return;
     }
-    this.pubClient.publish(REALTIME_CHANNEL, JSON.stringify(payload)).catch((err) => {
+    this.pubClient.publish(this.realtimeChannel, JSON.stringify(payload)).catch((err) => {
       this.logger.warn(
         `Redis realtime publish failed: ${err instanceof Error ? err.message : String(err)}`,
       );
@@ -174,12 +184,12 @@ export class RedisRealtimeBridge
 
       await pub.connect();
       await sub.connect();
-      await sub.subscribe(REALTIME_CHANNEL);
+      await sub.subscribe(this.realtimeChannel);
 
       this.pubClient = pub;
       this.subClient = sub;
       this.isReady = true;
-      this.logger.log(`Redis realtime bridge connected on channel ${REALTIME_CHANNEL}`);
+      this.logger.log(`Redis realtime bridge connected on channel ${this.realtimeChannel}`);
     } catch (err) {
       this.logger.warn(
         `Redis realtime bridge unavailable at startup (falling back to single-pod hub): ${err instanceof Error ? err.message : String(err)}`,

@@ -2,6 +2,7 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Connection, Model } from 'mongoose';
 import { DomainException } from '../../common/errors/domain.exception';
+import { buildPublicAttachmentUrl } from '../../attachments/domain/attachment-policy';
 import { generateUuidV7 } from '../../common/utils/uuidv7';
 
 const prefixedUuidV7 = (prefix: string): string => `${prefix}-${generateUuidV7()}`;
@@ -105,7 +106,7 @@ function toPersistedAttachment(doc: {
     size_bytes: doc.size_bytes,
     status: doc.status,
     public_url:
-      doc.status === AttachmentStatus.READY ? `https://cdn.taca.vn/${doc.object_key}` : null,
+      doc.status === AttachmentStatus.READY ? buildPublicAttachmentUrl(doc.object_key) : null,
   };
 }
 

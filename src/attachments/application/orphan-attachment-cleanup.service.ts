@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { APP_CONFIG, AppConfig, loadAppConfig } from '../../config/app-config';
 import { MetricsService } from '../../observability/application/metrics.service';
 import {
   ATTACHMENT_REPOSITORY_PORT,
@@ -30,6 +31,7 @@ export class OrphanAttachmentCleanupService implements OnModuleInit, OnModuleDes
     private readonly objectStorage: ObjectStoragePort,
     @Optional() private readonly configService?: ConfigService,
     @Optional() private readonly metrics?: MetricsService,
+    @Optional() @Inject(APP_CONFIG) private readonly appConfig?: AppConfig,
   ) {}
 
   onModuleInit(): void {
@@ -79,13 +81,18 @@ export class OrphanAttachmentCleanupService implements OnModuleInit, OnModuleDes
   }
 
   async cleanupOrphans(now = new Date()): Promise<OrphanCleanupResult> {
-    const uploadingBefore = new Date(now.getTime() - UPLOADING_TTL_MS);
-    const readyUnattachedBefore = new Date(now.getTime() - READY_UNATTACHED_TTL_MS);
+    const cfg = this.appConfig ?? loadAppConfig(process.env);
+    const uploadingTtl = cfg.orphanUploadingTtlMs || UPLOADING_TTL_MS;
+    const readyTtl = cfg.orphanReadyUnattachedTtlMs || READY_UNATTACHED_TTL_MS;
+    const batchLimit = cfg.orphanCleanupBatchSize || CLEANUP_BATCH_SIZE;
+
+    const uploadingBefore = new Date(now.getTime() - uploadingTtl);
+    const readyUnattachedBefore = new Date(now.getTime() - readyTtl);
 
     const orphans = await this.attachmentRepo.findOrphans({
       uploadingBefore,
       readyUnattachedBefore,
-      limit: CLEANUP_BATCH_SIZE,
+      limit: batchLimit,
     });
 
     if (orphans.length === 0) {

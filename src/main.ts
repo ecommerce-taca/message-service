@@ -1,11 +1,18 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { loadAppConfig } from './config/app-config';
+import { APP_CONFIG, AppConfig } from './config/app-config';
 
 async function bootstrap(): Promise<void> {
-  const config = loadAppConfig();
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const config = app.get<AppConfig>(APP_CONFIG);
+
+  if (config.corsAllowedOrigins.length > 0) {
+    app.enableCors({
+      origin: config.corsAllowedOrigins.includes('*') ? true : config.corsAllowedOrigins,
+      credentials: true,
+    });
+  }
 
   app.useGlobalPipes(
     new ValidationPipe({
