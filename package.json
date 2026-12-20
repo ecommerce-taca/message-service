@@ -14,6 +14,8 @@
     "test:unit": "jest --testPathPatterns=test/unit",
     "test:e2e": "jest --testPathPatterns=test/integration",
     "test:cov": "jest --coverage",
+    "qa:all": "bash scripts/run-all-qa-tests.sh",
+    "qa:full": "bash scripts/run-all-qa-tests.sh --with-jest",
     "db:migrate": "ts-node src/database/infrastructure/migrations/cli.ts migrate",
     "db:seed": "ts-node src/database/infrastructure/migrations/cli.ts seed"
   },
