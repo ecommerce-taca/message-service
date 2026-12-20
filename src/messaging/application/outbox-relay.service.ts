@@ -81,7 +81,12 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  async relayPendingBatch(limit = BATCH_SIZE): Promise<OutboxRelayBatchResult> {
+  async relayPendingBatch(limit?: number): Promise<OutboxRelayBatchResult> {
+    const batchSizeRaw = Number(
+      this.configService.get<string>('OUTBOX_BATCH_SIZE') ?? process.env.OUTBOX_BATCH_SIZE ?? BATCH_SIZE,
+    );
+    const effectiveLimit =
+      limit ?? (Number.isFinite(batchSizeRaw) && batchSizeRaw > 0 ? batchSizeRaw : BATCH_SIZE);
     const maxRetriesRaw = Number(
       this.configService.get<string>('OUTBOX_RETRY_COUNT') ?? DEFAULT_MAX_RETRIES,
     );
@@ -91,7 +96,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     const pending = await this.outboxModel
       .find({ status: OutboxStatus.PENDING })
       .sort({ created_at: 1 })
-      .limit(limit)
+      .limit(effectiveLimit)
       .lean()
       .exec();
 

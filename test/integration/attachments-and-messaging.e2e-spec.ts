@@ -6,6 +6,7 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import mongoose, { Model } from 'mongoose';
 import request from 'supertest';
 import { AttachmentsModule } from '../../src/attachments/attachments.module';
+import { buildPublicAttachmentUrl } from '../../src/attachments/domain/attachment-policy';
 import { ObjectHeadResult } from '../../src/attachments/domain/attachment.types';
 import {
   OBJECT_STORAGE_PORT,
@@ -227,7 +228,7 @@ describe('Attachments S3 & Kafka Outbox/Consumers Integration (Phase 4)', () => 
         status: AttachmentStatus.READY,
         content_type: 'image/png',
         size_bytes: 4096,
-        url: `https://cdn.taca.vn/${object_key}`,
+        url: buildPublicAttachmentUrl(object_key),
       });
 
       // Idempotent second complete returns 200 READY

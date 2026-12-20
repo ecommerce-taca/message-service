@@ -1,4 +1,5 @@
 import { DomainException } from '../../common/errors/domain.exception';
+import { resolveMediaPublicBaseUrl } from '../../config/app-config';
 import { AttachmentStatus } from '../../database/domain/enums';
 import { ObjectHeadResult } from './attachment.types';
 
@@ -69,8 +70,10 @@ export function buildAttachmentObjectKey(
   return `conversations/${conversationId}/${attachmentId}${extension}`;
 }
 
-export function buildPublicAttachmentUrl(objectKey: string): string {
-  return `https://cdn.taca.vn/${objectKey}`;
+export function buildPublicAttachmentUrl(objectKey: string, publicBaseUrl?: string): string {
+  const base = (publicBaseUrl ?? resolveMediaPublicBaseUrl()).replace(/\/+$/, '');
+  const cleanKey = objectKey.replace(/^\/+/, '');
+  return `${base}/${cleanKey}`;
 }
 
 export function verifyCompletedAttachmentMatch(params: {
