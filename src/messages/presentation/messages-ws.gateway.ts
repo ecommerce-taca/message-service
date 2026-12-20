@@ -67,21 +67,41 @@ export function resolveWsHandshakeActor(req: IncomingMessage): ActorContext | nu
       const decoded = JSON.parse(Buffer.from(padded, 'base64').toString('utf8')) as {
         sub?: string;
         user_id?: string;
-        roles?: string[];
-        permissions?: string[];
-        shop_scope?: string[];
+        roles?: string[] | string;
+        role?: string;
+        permissions?: string[] | string;
+        shop_scope?: string[] | string;
+        shop_ids?: string[] | string;
+        shop_id?: string;
         exp?: number;
       };
       if (typeof decoded.exp === 'number' && decoded.exp * 1000 <= Date.now()) {
         return null;
       }
+      const toStringList = (raw: string[] | string | undefined): string[] => {
+        if (Array.isArray(raw)) {
+          return raw.map((item) => String(item).trim()).filter(Boolean);
+        }
+        if (typeof raw === 'string') {
+          return raw.split(',').map((item) => item.trim()).filter(Boolean);
+        }
+        return [];
+      };
       const userId = String(decoded.sub ?? decoded.user_id ?? '').trim();
       if (userId) {
+        const roles = toStringList(decoded.roles ?? decoded.role);
+        const shopScope = [
+          ...new Set([
+            ...toStringList(decoded.shop_scope),
+            ...toStringList(decoded.shop_ids),
+            ...toStringList(decoded.shop_id),
+          ]),
+        ];
         return {
           userId,
-          roles: Array.isArray(decoded.roles) && decoded.roles.length > 0 ? decoded.roles : ['BUYER'],
-          permissions: Array.isArray(decoded.permissions) ? decoded.permissions : [],
-          shopScope: Array.isArray(decoded.shop_scope) ? decoded.shop_scope : [],
+          roles: roles.length > 0 ? roles : ['BUYER'],
+          permissions: toStringList(decoded.permissions),
+          shopScope,
         };
       }
     } catch {
@@ -171,7 +191,7 @@ export class MessagesWsGateway implements OnApplicationBootstrap, OnModuleDestro
   }
 
   private handleConnection(ws: WebSocket, actor: ActorContext): void {
-    this.hub.registerClient(ws, actor.userId);
+    this.hub.registerClient(ws, actor.userId, actor.shopScope);
 
     ws.on('message', (raw: RawData) => {
       void this.handleIncomingMessage(ws, actor, raw);

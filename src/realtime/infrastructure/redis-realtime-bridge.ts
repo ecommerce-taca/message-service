@@ -2,7 +2,10 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@ne
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 import { generateUuidV7 } from '../../common/utils/uuidv7';
-import { RealtimeBroadcasterPort } from '../domain/realtime-broadcaster.port';
+import {
+  BroadcastUsersAndShopParams,
+  RealtimeBroadcasterPort,
+} from '../domain/realtime-broadcaster.port';
 import { RealtimeEventEnvelope } from '../domain/realtime.types';
 import { InMemoryRealtimeHub } from './in-memory-realtime-hub';
 
@@ -10,10 +13,11 @@ const REALTIME_CHANNEL = 'taca:message-service:realtime';
 
 interface RedisRealtimePayload {
   origin_instance_id: string;
-  target: 'conversation' | 'users';
+  target: 'conversation' | 'users' | 'users_and_shop';
   conversation_id?: string;
   exclude_user_id?: string;
   user_ids?: string[];
+  shop_id?: string | null;
   envelope: RealtimeEventEnvelope;
 }
 
@@ -85,6 +89,18 @@ export class RedisRealtimeBridge
     });
   }
 
+  broadcastToUsersAndShop(params: BroadcastUsersAndShopParams): void {
+    this.localHub.broadcastToUsersAndShop(params);
+    this.publishRemote({
+      origin_instance_id: this.instanceId,
+      target: 'users_and_shop',
+      user_ids: params.userIds,
+      shop_id: params.shopId ?? null,
+      exclude_user_id: params.excludeUserId,
+      envelope: params.envelope,
+    });
+  }
+
   handleIncomingPubSubMessage(rawMessage: string): boolean {
     try {
       const parsed = JSON.parse(rawMessage) as Partial<RedisRealtimePayload>;
@@ -103,6 +119,16 @@ export class RedisRealtimeBridge
 
       if (parsed.target === 'users' && Array.isArray(parsed.user_ids)) {
         this.localHub.broadcastToUsers(parsed.user_ids, parsed.envelope);
+        return true;
+      }
+
+      if (parsed.target === 'users_and_shop' && Array.isArray(parsed.user_ids)) {
+        this.localHub.broadcastToUsersAndShop({
+          userIds: parsed.user_ids,
+          shopId: parsed.shop_id ?? null,
+          envelope: parsed.envelope,
+          excludeUserId: parsed.exclude_user_id,
+        });
         return true;
       }
 

@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { WebSocket } from 'ws';
-import { RealtimeBroadcasterPort } from '../domain/realtime-broadcaster.port';
+import {
+  BroadcastUsersAndShopParams,
+  RealtimeBroadcasterPort,
+} from '../domain/realtime-broadcaster.port';
 import { RealtimeEventEnvelope } from '../domain/realtime.types';
 
 export interface ConnectedSocketClient {
   socket: WebSocket;
   userId: string;
+  shopScope: string[];
   rooms: Set<string>;
   eventTimestamps: number[];
 }
@@ -14,12 +18,19 @@ export interface ConnectedSocketClient {
 export class InMemoryRealtimeHub implements RealtimeBroadcasterPort {
   private readonly clients = new Map<WebSocket, ConnectedSocketClient>();
   private readonly userSockets = new Map<string, Set<ConnectedSocketClient>>();
+  private readonly shopSockets = new Map<string, Set<ConnectedSocketClient>>();
   private readonly rooms = new Map<string, Set<ConnectedSocketClient>>();
 
-  registerClient(socket: WebSocket, userId: string): ConnectedSocketClient {
+  registerClient(
+    socket: WebSocket,
+    userId: string,
+    shopScope: string[] = [],
+  ): ConnectedSocketClient {
+    const cleanShopScope = [...new Set(shopScope.map((s) => s.trim()).filter(Boolean))];
     const client: ConnectedSocketClient = {
       socket,
       userId,
+      shopScope: cleanShopScope,
       rooms: new Set(),
       eventTimestamps: [],
     };
@@ -27,6 +38,11 @@ export class InMemoryRealtimeHub implements RealtimeBroadcasterPort {
     const set = this.userSockets.get(userId) ?? new Set<ConnectedSocketClient>();
     set.add(client);
     this.userSockets.set(userId, set);
+    for (const shopId of cleanShopScope) {
+      const shopSet = this.shopSockets.get(shopId) ?? new Set<ConnectedSocketClient>();
+      shopSet.add(client);
+      this.shopSockets.set(shopId, shopSet);
+    }
     return client;
   }
 
@@ -49,6 +65,15 @@ export class InMemoryRealtimeHub implements RealtimeBroadcasterPort {
       userSet.delete(client);
       if (userSet.size === 0) {
         this.userSockets.delete(client.userId);
+      }
+    }
+    for (const shopId of client.shopScope) {
+      const shopSet = this.shopSockets.get(shopId);
+      if (shopSet) {
+        shopSet.delete(client);
+        if (shopSet.size === 0) {
+          this.shopSockets.delete(shopId);
+        }
       }
     }
     this.clients.delete(socket);
@@ -150,6 +175,42 @@ export class InMemoryRealtimeHub implements RealtimeBroadcasterPort {
     }
   }
 
+  broadcastToUsersAndShop(params: BroadcastUsersAndShopParams): void {
+    const targets = new Set<ConnectedSocketClient>();
+    for (const userId of params.userIds) {
+      const set = this.userSockets.get(userId);
+      if (set) {
+        for (const client of set) {
+          targets.add(client);
+        }
+      }
+    }
+    if (params.shopId) {
+      const shopSet = this.shopSockets.get(params.shopId);
+      if (shopSet) {
+        for (const client of shopSet) {
+          targets.add(client);
+        }
+      }
+    }
+    if (targets.size === 0) {
+      return;
+    }
+    const serialized = JSON.stringify(params.envelope);
+    for (const client of targets) {
+      if (params.excludeUserId && client.userId === params.excludeUserId) {
+        continue;
+      }
+      if (client.socket.readyState === WebSocket.OPEN) {
+        try {
+          client.socket.send(serialized);
+        } catch {
+          // Ignore broken client socket
+        }
+      }
+    }
+  }
+
   closeAll(): void {
     for (const [socket] of this.clients) {
       try {
@@ -160,6 +221,7 @@ export class InMemoryRealtimeHub implements RealtimeBroadcasterPort {
     }
     this.clients.clear();
     this.userSockets.clear();
+    this.shopSockets.clear();
     this.rooms.clear();
   }
 }

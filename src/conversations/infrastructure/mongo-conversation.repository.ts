@@ -120,6 +120,24 @@ export class MongoConversationRepository implements IConversationRepository {
         mongoFilter.$or = orClauses;
       }
 
+      if (filter.q && filter.q.trim().length > 0) {
+        const escaped = filter.q.trim().replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(escaped, 'i');
+        const searchOr: FilterQuery<ConversationDocument>[] = [
+          { shop_name: regex },
+          { context_label: regex },
+          { context_id: regex },
+          { last_message_preview: regex },
+        ];
+        if (mongoFilter.$or) {
+          const accessOr = mongoFilter.$or;
+          delete mongoFilter.$or;
+          mongoFilter.$and = [{ $or: accessOr }, { $or: searchOr }];
+        } else {
+          mongoFilter.$or = searchOr;
+        }
+      }
+
       const skip = (filter.page - 1) * filter.size;
       const [total, conversations] = await Promise.all([
         conversationModel.countDocuments(mongoFilter).exec(),

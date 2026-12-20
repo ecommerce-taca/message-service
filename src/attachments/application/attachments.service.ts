@@ -4,6 +4,7 @@ import { MetricsService } from '../../observability/application/metrics.service'
 import { DomainException } from '../../common/errors/domain.exception';
 import { ActorContext } from '../../common/security/actor-context';
 import { generateUuidV7 } from '../../common/utils/uuidv7';
+import { canWriteConversation } from '../../conversations/domain/conversation-policy';
 import {
   CONVERSATION_REPOSITORY_PORT,
   IConversationRepository,
@@ -74,10 +75,16 @@ export class AttachmentsService {
       throw DomainException.conversationClosed(conversationId);
     }
 
-    const isActiveParticipant = convResult.participants.some(
-      (p) => p.user_id === actor.userId && p.status === ParticipantStatus.ACTIVE,
-    );
-    if (!isActiveParticipant) {
+    const activeParticipantUserIds = convResult.participants
+      .filter((p) => p.status === ParticipantStatus.ACTIVE)
+      .map((p) => p.user_id);
+    const canUpload = canWriteConversation({
+      actor,
+      conversationType: convResult.conversation.type,
+      conversationShopId: convResult.conversation.shop_id,
+      activeParticipantUserIds,
+    });
+    if (!canUpload) {
       throw DomainException.forbidden('Only active participants can upload attachments', {
         conversation_id: conversationId,
       });

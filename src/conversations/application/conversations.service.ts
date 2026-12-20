@@ -51,6 +51,7 @@ export class ConversationsService {
       includeAllForSupport: isSupportOrAdmin(actor),
       status: query.status,
       type: query.type,
+      q: query.q?.trim() || undefined,
       page,
       size,
     });

@@ -4,7 +4,11 @@ import { DomainException } from '../../common/errors/domain.exception';
 import { extractOrCreateTraceContext } from '../../common/observability/trace-context';
 import { ActorContext } from '../../common/security/actor-context';
 import { loadAppConfig } from '../../config/app-config';
-import { canViewConversation } from '../../conversations/domain/conversation-policy';
+import {
+  canViewConversation,
+  canWriteConversation,
+  isSupportOrAdmin,
+} from '../../conversations/domain/conversation-policy';
 import {
   REALTIME_BROADCASTER_PORT,
   RealtimeBroadcasterPort,
@@ -69,12 +73,50 @@ export class MessagesService {
     return conv;
   }
 
+  async assertCanWriteConversation(
+    actor: ActorContext,
+    conversationId: string,
+  ): Promise<ConversationAccessRecord> {
+    const conv = await this.repo.findConversationAccess(conversationId);
+    if (!conv) {
+      throw DomainException.conversationNotFound(conversationId);
+    }
+
+    const allowed = canWriteConversation({
+      actor,
+      conversationType: conv.type,
+      conversationShopId: conv.shop_id,
+      activeParticipantUserIds: conv.activeParticipantUserIds,
+    });
+    if (!allowed) {
+      throw DomainException.forbidden('Actor does not have write access to this conversation', {
+        conversation_id: conversationId,
+      });
+    }
+    return conv;
+  }
+
   async listMessages(
     actor: ActorContext,
     conversationId: string,
     query: ListMessagesQueryDto,
   ): Promise<ListMessagesResult> {
-    await this.assertCanAccessConversation(actor, conversationId);
+    const conv = await this.assertCanAccessConversation(actor, conversationId);
+    const isDirectParticipant = conv.activeParticipantUserIds.includes(actor.userId);
+    const isShopScoped = conv.shop_id !== null && actor.shopScope.includes(conv.shop_id);
+    if (!isDirectParticipant && !isShopScoped && isSupportOrAdmin(actor)) {
+      await this.auditService?.record({
+        actorUserId: actor.userId,
+        action: 'CONVERSATION_VIEWED_BY_SUPPORT',
+        targetType: 'CONVERSATION',
+        targetId: conversationId,
+        metadata: {
+          roles: actor.roles,
+          shop_id: conv.shop_id,
+          surface: 'list_messages',
+        },
+      });
+    }
 
     if (
       query.after_sequence !== undefined &&
@@ -133,7 +175,7 @@ export class MessagesService {
       });
     }
 
-    const conv = await this.assertCanAccessConversation(actor, conversationId);
+    const conv = await this.assertCanWriteConversation(actor, conversationId);
     assertConversationWritable(conversationId, conv.status);
 
     const validated = validateMessagePayload({
@@ -165,16 +207,36 @@ export class MessagesService {
 
     if (outcome.created && this.broadcaster) {
       const recipientView: MessageView = { ...view, delivery_status: null };
+      const nowIso = new Date().toISOString();
       this.broadcaster.broadcastToConversation(
         conversationId,
         {
           event: 'message.created',
           data: recipientView as unknown as Record<string, unknown>,
           trace_id: traceId,
-          timestamp: new Date().toISOString(),
+          timestamp: nowIso,
         },
         actor.userId,
       );
+      this.broadcaster.broadcastToUsersAndShop?.({
+        userIds: conv.activeParticipantUserIds,
+        shopId: conv.shop_id,
+        excludeUserId: actor.userId,
+        envelope: {
+          event: 'conversation.updated',
+          data: {
+            conversation_id: conversationId,
+            shop_id: conv.shop_id,
+            last_message_id: view.message_id,
+            last_message_sequence: view.sequence,
+            last_message_preview: buildMessagePreview(validated.body, validated.attachmentIds.length),
+            last_message_sender_id: actor.userId,
+            last_message_at: view.created_at,
+          },
+          trace_id: traceId,
+          timestamp: nowIso,
+        },
+      });
     }
 
     return { created: outcome.created, message: view };
@@ -190,7 +252,7 @@ export class MessagesService {
       throw DomainException.messageNotFound(messageId);
     }
 
-    const conv = await this.assertCanAccessConversation(actor, existing.conversation_id);
+    const conv = await this.assertCanWriteConversation(actor, existing.conversation_id);
     assertConversationWritable(existing.conversation_id, conv.status);
 
     assertCanEditMessage({
@@ -266,7 +328,8 @@ export class MessagesService {
       throw DomainException.messageNotFound(messageId);
     }
 
-    await this.assertCanAccessConversation(actor, existing.conversation_id);
+    const conv = await this.assertCanWriteConversation(actor, existing.conversation_id);
+    assertConversationWritable(existing.conversation_id, conv.status);
 
     assertCanDeleteMessage({
       senderId: existing.sender_id,
