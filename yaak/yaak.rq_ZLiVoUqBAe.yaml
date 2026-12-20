@@ -1,0 +1,36 @@
+type: http_request
+model: http_request
+id: rq_ZLiVoUqBAe
+createdAt: 2026-12-20T04:34:18.945614168
+updatedAt: 2026-12-20T04:34:18.945614532
+workspaceId: wk_msgsvc0001
+folderId: fl_DhhJU2VBLx
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Chặn tấn công NoSQL Injection - $ne (400)
+sortPriority: 25.0
+url: ${[base_url]}/health/live?filter[$ne]=1
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

@@ -1,0 +1,34 @@
+type: folder
+model: folder
+id: fl_DhhJU2VBLx
+createdAt: 2026-12-20T04:18:18.062075279
+updatedAt: 2026-12-20T04:18:18.062075970
+workspaceId: wk_msgsvc0001
+folderId: null
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: 05 - Bảo mật, Giám sát & Upload thực tế
+sortPriority: 0.0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingRequestMessageSize:
+  enabled: false
+  value: 67108864
+settingHttpVersion:
+  enabled: false
+  value: auto

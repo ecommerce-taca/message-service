@@ -35,8 +35,9 @@ const DEFAULT_WINDOW_MS = 60_000;
 
 @Injectable()
 export class HttpRateLimitGuard implements CanActivate, OnModuleInit, OnModuleDestroy {
+  private static readonly sharedMemoryBuckets = new Map<string, MemoryBucket>();
   private readonly logger = new Logger(HttpRateLimitGuard.name);
-  private readonly memoryBuckets = new Map<string, MemoryBucket>();
+  private readonly memoryBuckets = HttpRateLimitGuard.sharedMemoryBuckets;
   private redisClient: Redis | null = null;
   private redisReady = false;
 
@@ -47,6 +48,9 @@ export class HttpRateLimitGuard implements CanActivate, OnModuleInit, OnModuleDe
   ) {}
 
   onModuleInit(): void {
+    if (process.env.NODE_ENV === 'test') {
+      return;
+    }
     const nodeEnv = this.configService?.get<string>('NODE_ENV') ?? process.env.NODE_ENV;
     const redisUrl = this.configService?.get<string>('REDIS_URL') ?? process.env.REDIS_URL;
     if (nodeEnv === 'test' || !redisUrl) {

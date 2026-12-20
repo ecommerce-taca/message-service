@@ -1,0 +1,54 @@
+type: http_request
+model: http_request
+id: rq_4RiaiGL8Re
+createdAt: 2026-12-20T04:18:20.766232725
+updatedAt: 2026-12-20T04:18:20.766233052
+workspaceId: wk_msgsvc0001
+folderId: fl_DhhJU2VBLx
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "content_type": "image/jpeg",
+      "size_bytes": 5390755,
+      "sha256": "f367eecdf3c8c207b8128775d92902d0bc8157b70341119ab91de11e899e6859"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: X-User-Id
+  value: ${[buyer_id]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+method: POST
+name: Upload Ảnh Rồng Anime B1 - Xin link upload (5264 KB) (201)
+sortPriority: 60.0
+url: ${[base_url]}/api/v1/conversations/${[conv_buyer_seller_id]}/attachments/upload-url
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

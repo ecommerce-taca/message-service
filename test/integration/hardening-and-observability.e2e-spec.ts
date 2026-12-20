@@ -292,4 +292,11 @@ describe('Hardening, Magic Bytes, Orphan Cleanup, Rate Limit & Metrics (Phase 5)
     expect(metricsRes.text).toContain('message_service_http_requests_total');
     expect(metricsRes.text).toContain('message_service_http_request_duration_seconds');
   });
+
+  it('rejects MongoDB NoSQL $-operator injection in query string (M-SEC-02)', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/health/live?filter[$ne]=1')
+      .expect(400);
+    expect(res.body.error.code).toBe(MessageErrorCode.MESSAGE_INVALID_INPUT);
+  });
 });
