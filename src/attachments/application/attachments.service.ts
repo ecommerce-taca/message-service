@@ -173,6 +173,14 @@ export class AttachmentsService {
       };
     }
 
+    const claimed = await this.attachmentRepo.claimForScanning(attachment._id, actor.userId);
+    if (!claimed) {
+      throw DomainException.attachmentInvalid(
+        'Attachment completion is already being processed or its status changed',
+        { attachment_id: attachment._id, status: AttachmentStatus.SCANNING },
+      );
+    }
+
     const head = await this.objectStorage.headObject(attachment.object_key);
     const verification = verifyCompletedAttachmentMatch({
       expectedObjectKey: attachment.object_key,

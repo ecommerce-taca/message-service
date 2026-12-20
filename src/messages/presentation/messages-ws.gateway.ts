@@ -60,6 +60,35 @@ export function resolveWsHandshakeActor(req: IncomingMessage): ActorContext | nu
     };
   }
 
+  if (token && token.split('.').length === 3) {
+    try {
+      const payloadSegment = token.split('.')[1];
+      const padded = payloadSegment.replace(/-/g, '+').replace(/_/g, '/');
+      const decoded = JSON.parse(Buffer.from(padded, 'base64').toString('utf8')) as {
+        sub?: string;
+        user_id?: string;
+        roles?: string[];
+        permissions?: string[];
+        shop_scope?: string[];
+        exp?: number;
+      };
+      if (typeof decoded.exp === 'number' && decoded.exp * 1000 <= Date.now()) {
+        return null;
+      }
+      const userId = String(decoded.sub ?? decoded.user_id ?? '').trim();
+      if (userId) {
+        return {
+          userId,
+          roles: Array.isArray(decoded.roles) && decoded.roles.length > 0 ? decoded.roles : ['BUYER'],
+          permissions: Array.isArray(decoded.permissions) ? decoded.permissions : [],
+          shopScope: Array.isArray(decoded.shop_scope) ? decoded.shop_scope : [],
+        };
+      }
+    } catch {
+      return null;
+    }
+  }
+
   return null;
 }
 
@@ -211,6 +240,31 @@ export class MessagesWsGateway implements OnApplicationBootstrap, OnModuleDestro
 
       const data = frame.data ?? {};
       switch (frame.event) {
+        case 'ping': {
+          this.hub.sendToSocket(ws, {
+            event: 'pong',
+            data: { timestamp: new Date().toISOString() },
+            trace_id: traceId,
+            timestamp: new Date().toISOString(),
+          });
+          break;
+        }
+
+        case 'conversation.leave': {
+          const conversationId = String(data.conversation_id ?? '').trim();
+          if (!conversationId) {
+            throw DomainException.invalidInput('conversation_id is required');
+          }
+          this.hub.leaveRoom(ws, conversationId);
+          this.hub.sendToSocket(ws, {
+            event: 'conversation.left',
+            data: { conversation_id: conversationId },
+            trace_id: traceId,
+            timestamp: new Date().toISOString(),
+          });
+          break;
+        }
+
         case 'conversation.join': {
           const conversationId = String(data.conversation_id ?? '').trim();
           if (!conversationId) {

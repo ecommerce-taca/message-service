@@ -22,6 +22,19 @@ export function computeIdempotencyPayloadHash(params: {
   return createHash('sha256').update(canonical).digest('hex');
 }
 
+/**
+ * Strips executable HTML/script payloads and dangerous URI schemes (M-SEC-02 XSS defense)
+ * while preserving plain text, emojis, Vietnamese diacritics, and mathematical comparisons.
+ */
+export function sanitizeMessageBody(raw: string): string {
+  return raw
+    .replace(/<\s*(script|style|iframe|object|embed|svg|math)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    .replace(/<\s*\/?\s*(?:[a-z][a-z0-9:-]*)(?:\s[^<>]*)?\s*\/?>/gi, '')
+    .replace(/\b(?:javascript|vbscript)\s*:/gi, '')
+    .replace(/\bdata\s*:\s*text\/html\b/gi, '')
+    .trim();
+}
+
 export function validateMessagePayload(params: {
   body?: string | null;
   attachmentIds?: string[];
@@ -29,7 +42,7 @@ export function validateMessagePayload(params: {
   maxAttachments: number;
 }): ValidatedMessagePayload {
   const rawBody = params.body ?? null;
-  const trimmedBody = rawBody !== null ? rawBody.trim() : null;
+  const trimmedBody = rawBody !== null ? sanitizeMessageBody(rawBody) : null;
   const normalizedBody = trimmedBody && trimmedBody.length > 0 ? trimmedBody : null;
 
   const cleanedAttachments = [

@@ -10,6 +10,7 @@ import {
   buildMessagePreview,
   computeIdempotencyPayloadHash,
   computeMonotonicReadCursors,
+  sanitizeMessageBody,
   validateMessagePayload,
 } from '../../src/messages/domain/message-policy';
 import { resolveWsHandshakeActor } from '../../src/messages/presentation/messages-ws.gateway';
@@ -193,6 +194,23 @@ describe('Message Domain Policy & Realtime Hub (Unit)', () => {
     expect(hub.checkRateLimit(fakeSocket, 2, 3000)).toBe(false);
     // After 60s window expires, allowed again
     expect(hub.checkRateLimit(fakeSocket, 2, 62_000)).toBe(true);
+    hub.joinRoom(fakeSocket, 'conv-1');
+    hub.leaveRoom(fakeSocket, 'conv-1');
     hub.unregisterClient(fakeSocket);
+  });
+
+  it('sanitizes XSS script/HTML tags and dangerous URI schemes while keeping safe text (M-SEC-02)', () => {
+    expect(sanitizeMessageBody('<script>alert(1)</script>')).toBe('');
+    expect(sanitizeMessageBody('Chào <img src=x onerror=alert(1)> shop!')).toBe('Chào  shop!');
+    expect(sanitizeMessageBody('Click javascript:alert(1) now')).toBe('Click alert(1) now');
+    expect(sanitizeMessageBody('Giá 1 < 2 và 5 > 3 nhé!')).toBe('Giá 1 < 2 và 5 > 3 nhé!');
+    expect(() =>
+      validateMessagePayload({
+        body: '<script>evil()</script>',
+        attachmentIds: [],
+        maxLength: 5000,
+        maxAttachments: 6,
+      }),
+    ).toThrow();
   });
 });
