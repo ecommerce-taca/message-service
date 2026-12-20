@@ -65,6 +65,21 @@ export class InMemoryRealtimeHub implements RealtimeBroadcasterPort {
     this.rooms.set(conversationId, members);
   }
 
+  leaveRoom(socket: WebSocket, conversationId: string): void {
+    const client = this.clients.get(socket);
+    if (!client) {
+      return;
+    }
+    client.rooms.delete(conversationId);
+    const members = this.rooms.get(conversationId);
+    if (members) {
+      members.delete(client);
+      if (members.size === 0) {
+        this.rooms.delete(conversationId);
+      }
+    }
+  }
+
   checkRateLimit(socket: WebSocket, maxPerMinute: number, nowMs = Date.now()): boolean {
     const client = this.clients.get(socket);
     if (!client) {

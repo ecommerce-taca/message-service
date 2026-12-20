@@ -1,4 +1,5 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { MessageAuditService } from '../../common/audit/message-audit.service';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ActorContext } from '../../common/security/actor-context';
 import { generateUuidV7 } from '../../common/utils/uuidv7';
@@ -33,6 +34,8 @@ export class ConversationsService {
   constructor(
     @Inject(CONVERSATION_REPOSITORY_PORT)
     private readonly repository: IConversationRepository,
+    @Optional()
+    private readonly auditService?: MessageAuditService,
   ) {}
 
   async listConversations(
@@ -98,6 +101,20 @@ export class ConversationsService {
     if (!allowed) {
       throw DomainException.forbidden('Actor does not have access to this conversation', {
         conversation_id: trimmedId,
+      });
+    }
+
+    const isDirectParticipant = activeParticipantUserIds.includes(actor.userId);
+    if (
+      !isDirectParticipant &&
+      (actor.roles.includes('SUPPORT_AGENT') || actor.roles.includes('ADMIN'))
+    ) {
+      await this.auditService?.record({
+        actorUserId: actor.userId,
+        action: 'CONVERSATION_VIEWED_BY_SUPPORT',
+        targetType: 'CONVERSATION',
+        targetId: trimmedId,
+        metadata: { roles: actor.roles },
       });
     }
 

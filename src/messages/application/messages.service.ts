@@ -1,4 +1,5 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
+import { MessageAuditService } from '../../common/audit/message-audit.service';
 import { DomainException } from '../../common/errors/domain.exception';
 import { extractOrCreateTraceContext } from '../../common/observability/trace-context';
 import { ActorContext } from '../../common/security/actor-context';
@@ -42,6 +43,8 @@ export class MessagesService {
     @Optional()
     @Inject(REALTIME_BROADCASTER_PORT)
     private readonly broadcaster?: RealtimeBroadcasterPort,
+    @Optional()
+    private readonly auditService?: MessageAuditService,
   ) {}
 
   async assertCanAccessConversation(
@@ -219,6 +222,17 @@ export class MessagesService {
       traceId,
     });
 
+    await this.auditService?.record({
+      actorUserId: actor.userId,
+      action: 'MESSAGE_EDITED',
+      targetType: 'MESSAGE',
+      targetId: messageId,
+      metadata: {
+        conversation_id: existing.conversation_id,
+        version: updated.message.version,
+      },
+    });
+
     const view = mapMessageToView({
       message: updated.message,
       attachments: updated.attachments,
@@ -267,6 +281,17 @@ export class MessagesService {
       conversationId: existing.conversation_id,
       expectedVersion: dto.version,
       traceId,
+    });
+
+    await this.auditService?.record({
+      actorUserId: actor.userId,
+      action: 'MESSAGE_DELETED',
+      targetType: 'MESSAGE',
+      targetId: messageId,
+      metadata: {
+        conversation_id: existing.conversation_id,
+        roles: actor.roles,
+      },
     });
 
     const view = mapMessageToView({

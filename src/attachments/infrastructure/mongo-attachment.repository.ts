@@ -40,6 +40,25 @@ export class MongoAttachmentRepository implements AttachmentRepositoryPort {
     return found ?? null;
   }
 
+  async claimForScanning(
+    attachmentId: string,
+    uploaderUserId: string,
+  ): Promise<PersistedAttachmentDoc | null> {
+    const doc = await this.attachmentModel
+      .findOneAndUpdate(
+        {
+          _id: attachmentId,
+          uploader_id: uploaderUserId,
+          status: AttachmentStatus.UPLOADING,
+        },
+        { $set: { status: AttachmentStatus.SCANNING } },
+        { new: true },
+      )
+      .lean<PersistedAttachmentDoc>()
+      .exec();
+    return doc ?? null;
+  }
+
   async updateStatus(
     attachmentId: string,
     status: AttachmentStatus,

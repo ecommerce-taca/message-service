@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { MessageAuditService } from './audit/message-audit.service';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { AllExceptionsFilter } from './filters/all-exceptions.filter';
 import { ResponseEnvelopeInterceptor } from './interceptors/response-envelope.interceptor';
@@ -9,6 +10,7 @@ import { ID_GENERATOR_PORT, UuidV7Generator } from './utils/uuidv7';
 @Global()
 @Module({
   providers: [
+    MessageAuditService,
     {
       provide: LOGGER_PORT,
       useClass: StructuredJsonLogger,
@@ -27,6 +29,7 @@ import { ID_GENERATOR_PORT, UuidV7Generator } from './utils/uuidv7';
     },
     HttpRateLimitGuard,
   ],
-  exports: [LOGGER_PORT, ID_GENERATOR_PORT, HttpRateLimitGuard],
+  exports: [
+    MessageAuditService,LOGGER_PORT, ID_GENERATOR_PORT, HttpRateLimitGuard],
 })
 export class CommonModule {}

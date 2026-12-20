@@ -5,7 +5,7 @@ import { loadAppConfig } from '../config/app-config';
 import { MongoLiveProbe } from '../database/infrastructure/mongo-health.probe';
 import { HealthService } from './application/health.service';
 import { DEPENDENCY_PROBES_TOKEN } from './domain/dependency-probe.port';
-import { KafkaConfigProbe, S3ConfigProbe } from './infrastructure/config-dependency.probes';
+import { KafkaConfigProbe, RedisLiveProbe, S3ConfigProbe } from './infrastructure/config-dependency.probes';
 import { HealthController } from './presentation/health.controller';
 
 @Module({
@@ -18,6 +18,7 @@ import { HealthController } from './presentation/health.controller';
         const config = loadAppConfig();
         return [
           new MongoLiveProbe(config, connection ?? null),
+          new RedisLiveProbe(config),
           new KafkaConfigProbe(config),
           new S3ConfigProbe(config),
         ];

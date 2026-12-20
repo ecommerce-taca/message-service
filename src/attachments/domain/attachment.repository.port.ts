@@ -15,6 +15,10 @@ export interface AttachmentRepositoryPort {
     sha256: string;
   }): Promise<PersistedAttachmentDoc>;
   findById(attachmentId: string): Promise<PersistedAttachmentDoc | null>;
+  claimForScanning(
+    attachmentId: string,
+    uploaderUserId: string,
+  ): Promise<PersistedAttachmentDoc | null>;
   updateStatus(attachmentId: string, status: AttachmentStatus): Promise<PersistedAttachmentDoc | null>;
   findOrphans(params: {
     uploadingBefore: Date;
