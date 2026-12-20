@@ -51,6 +51,8 @@ import { RealtimeModule } from '../../src/realtime/realtime.module';
 
 class InMemoryObjectStorageMock implements ObjectStoragePort {
   objects = new Map<string, ObjectHeadResult>();
+  bytes = new Map<string, Buffer>();
+  deletedKeys: string[] = [];
 
   async createPresignedPutUrl(params: {
     objectKey: string;
@@ -63,6 +65,31 @@ class InMemoryObjectStorageMock implements ObjectStoragePort {
 
   async headObject(objectKey: string): Promise<ObjectHeadResult | null> {
     return this.objects.get(objectKey) ?? null;
+  }
+
+  async readObjectHeadBytes(objectKey: string, maxBytes: number): Promise<Buffer | null> {
+    const custom = this.bytes.get(objectKey);
+    if (custom) {
+      return custom.subarray(0, maxBytes);
+    }
+    const meta = this.objects.get(objectKey);
+    if (!meta) return null;
+    if (meta.contentType?.includes('png')) {
+      return Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
+    }
+    if (meta.contentType?.includes('pdf')) {
+      return Buffer.from('%PDF-1.7\n');
+    }
+    if (meta.contentType?.includes('webp')) {
+      return Buffer.from('RIFF1234WEBP');
+    }
+    return Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
+  }
+
+  async deleteObject(objectKey: string): Promise<void> {
+    this.objects.delete(objectKey);
+    this.bytes.delete(objectKey);
+    this.deletedKeys.push(objectKey);
   }
 }
 

@@ -1,5 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { MetricsService } from '../../observability/application/metrics.service';
 import { DomainException } from '../../common/errors/domain.exception';
 import { ActorContext } from '../../common/security/actor-context';
 import { generateUuidV7 } from '../../common/utils/uuidv7';
@@ -14,6 +15,7 @@ import {
   buildPublicAttachmentUrl,
   validateUploadUrlRequest,
   verifyCompletedAttachmentMatch,
+  verifyMagicBytes,
 } from '../domain/attachment-policy';
 import {
   ATTACHMENT_REPOSITORY_PORT,
@@ -52,6 +54,7 @@ export class AttachmentsService {
     @Inject(OBJECT_STORAGE_PORT)
     private readonly objectStorage: ObjectStoragePort,
     private readonly configService: ConfigService,
+    @Optional() private readonly metrics?: MetricsService,
   ) {}
 
   async createUploadUrl(
@@ -183,13 +186,27 @@ export class AttachmentsService {
 
     if (!verification.ok) {
       await this.attachmentRepo.updateStatus(attachment._id, AttachmentStatus.REJECTED);
+      this.metrics?.recordAttachmentComplete('rejected_metadata');
       throw DomainException.attachmentInvalid(verification.reason, {
         attachment_id: attachment._id,
         ...verification.details,
       });
     }
 
+    const headBytes = await this.objectStorage.readObjectHeadBytes(attachment.object_key, 32);
+    const magicCheck = verifyMagicBytes(attachment.content_type, headBytes);
+    if (!magicCheck.ok) {
+      await this.attachmentRepo.updateStatus(attachment._id, AttachmentStatus.REJECTED);
+      await this.objectStorage.deleteObject(attachment.object_key);
+      this.metrics?.recordAttachmentComplete('rejected_magic_bytes');
+      throw DomainException.attachmentInvalid(magicCheck.reason, {
+        attachment_id: attachment._id,
+        ...magicCheck.details,
+      });
+    }
+
     await this.attachmentRepo.updateStatus(attachment._id, AttachmentStatus.READY);
+    this.metrics?.recordAttachmentComplete('ready');
 
     return {
       attachment_id: attachment._id,

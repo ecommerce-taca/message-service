@@ -10,4 +10,6 @@ export interface ObjectStoragePort {
     expiresInSec: number;
   }): Promise<string>;
   headObject(objectKey: string): Promise<ObjectHeadResult | null>;
+  readObjectHeadBytes(objectKey: string, maxBytes: number): Promise<Buffer | null>;
+  deleteObject(objectKey: string): Promise<void>;
 }

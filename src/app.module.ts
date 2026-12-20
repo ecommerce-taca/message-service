@@ -8,6 +8,7 @@ import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { MessagesModule } from './messages/messages.module';
 import { MessagingModule } from './messaging/messaging.module';
+import { ObservabilityModule } from './observability/observability.module';
 import { RealtimeModule } from './realtime/realtime.module';
 
 @Module({
@@ -16,6 +17,7 @@ import { RealtimeModule } from './realtime/realtime.module';
       isGlobal: true,
     }),
     CommonModule,
+    ObservabilityModule,
     DatabaseModule.forRoot(),
     RealtimeModule,
     HealthModule,

@@ -54,4 +54,45 @@ export class MongoAttachmentRepository implements AttachmentRepositoryPort {
       .exec();
     return updated ?? null;
   }
+
+  async findOrphans(params: {
+    uploadingBefore: Date;
+    readyUnattachedBefore: Date;
+    limit: number;
+  }): Promise<PersistedAttachmentDoc[]> {
+    return this.attachmentModel
+      .find({
+        $or: [
+          {
+            status: AttachmentStatus.UPLOADING,
+            created_at: { $lt: params.uploadingBefore },
+          },
+          {
+            status: AttachmentStatus.REJECTED,
+          },
+          {
+            status: AttachmentStatus.READY,
+            message_id: null,
+            created_at: { $lt: params.readyUnattachedBefore },
+          },
+        ],
+      })
+      .sort({ created_at: 1 })
+      .limit(params.limit)
+      .lean<PersistedAttachmentDoc[]>()
+      .exec();
+  }
+
+  async markDeleted(attachmentIds: string[]): Promise<number> {
+    if (attachmentIds.length === 0) {
+      return 0;
+    }
+    const res = await this.attachmentModel
+      .updateMany(
+        { _id: { $in: attachmentIds } },
+        { $set: { status: AttachmentStatus.DELETED, updated_at: new Date() } },
+      )
+      .exec();
+    return res.modifiedCount ?? 0;
+  }
 }

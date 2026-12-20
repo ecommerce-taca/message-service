@@ -16,4 +16,10 @@ export interface AttachmentRepositoryPort {
   }): Promise<PersistedAttachmentDoc>;
   findById(attachmentId: string): Promise<PersistedAttachmentDoc | null>;
   updateStatus(attachmentId: string, status: AttachmentStatus): Promise<PersistedAttachmentDoc | null>;
+  findOrphans(params: {
+    uploadingBefore: Date;
+    readyUnattachedBefore: Date;
+    limit: number;
+  }): Promise<PersistedAttachmentDoc[]>;
+  markDeleted(attachmentIds: string[]): Promise<number>;
 }

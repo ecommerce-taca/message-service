@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConversationsModule } from '../conversations/conversations.module';
 import { AttachmentsService } from './application/attachments.service';
+import { OrphanAttachmentCleanupService } from './application/orphan-attachment-cleanup.service';
 import { ATTACHMENT_REPOSITORY_PORT } from './domain/attachment.repository.port';
 import { OBJECT_STORAGE_PORT } from './domain/object-storage.port';
 import { MongoAttachmentRepository } from './infrastructure/mongo-attachment.repository';
@@ -12,6 +13,7 @@ import { AttachmentsController } from './presentation/attachments.controller';
   controllers: [AttachmentsController],
   providers: [
     AttachmentsService,
+    OrphanAttachmentCleanupService,
     {
       provide: ATTACHMENT_REPOSITORY_PORT,
       useClass: MongoAttachmentRepository,
@@ -21,6 +23,6 @@ import { AttachmentsController } from './presentation/attachments.controller';
       useClass: S3ObjectStorageAdapter,
     },
   ],
-  exports: [AttachmentsService, ATTACHMENT_REPOSITORY_PORT, OBJECT_STORAGE_PORT],
+  exports: [AttachmentsService, OrphanAttachmentCleanupService, ATTACHMENT_REPOSITORY_PORT, OBJECT_STORAGE_PORT],
 })
 export class AttachmentsModule {}
