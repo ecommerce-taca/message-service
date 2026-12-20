@@ -4,7 +4,7 @@ const URL_REGEX = /https?:\/\/\S+/gi;
 const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 const LONG_DIGITS_REGEX = /\b\d{9,}\b/g;
 const BEARER_OR_JWT_REGEX =
-  /(?:bearer\s+[a-z0-9._-]+|eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)/gi;
+  /\b(?:Bearer\s+[A-Za-z0-9._-]+|eyJ[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]*)*[….]?)/gi;
 
 export function sanitizeNotificationPreview(
   raw: string | null | undefined,

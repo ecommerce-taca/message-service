@@ -9,6 +9,8 @@ export class MetricsService {
   private readonly attachmentsCompletedTotal: Counter<'outcome'>;
   private readonly orphanAttachmentsCleanedTotal: Counter<string>;
   private readonly rateLimitHitsTotal: Counter<'scope'>;
+  private readonly outboxEventsTotal: Counter<'outcome'>;
+  private readonly kafkaConsumedEventsTotal: Counter<'status'>;
 
   constructor() {
     this.registry = new Registry();
@@ -53,6 +55,20 @@ export class MetricsService {
       labelNames: ['scope'],
       registers: [this.registry],
     });
+
+    this.outboxEventsTotal = new Counter({
+      name: 'message_service_outbox_events_total',
+      help: 'Total outbox events relayed to Kafka or dead-lettered',
+      labelNames: ['outcome'],
+      registers: [this.registry],
+    });
+
+    this.kafkaConsumedEventsTotal = new Counter({
+      name: 'message_service_kafka_consumed_events_total',
+      help: 'Total incoming Kafka domain events processed or deduplicated',
+      labelNames: ['status'],
+      registers: [this.registry],
+    });
   }
 
   get contentType(): string {
@@ -81,6 +97,14 @@ export class MetricsService {
 
   recordRateLimitHit(scope: string): void {
     this.rateLimitHitsTotal.inc({ scope });
+  }
+
+  recordOutboxOutcome(outcome: 'published' | 'failed' | 'dead_letter'): void {
+    this.outboxEventsTotal.inc({ outcome });
+  }
+
+  recordKafkaConsumed(status: 'processed' | 'duplicate' | 'ignored' | 'invalid'): void {
+    this.kafkaConsumedEventsTotal.inc({ status });
   }
 
   async renderMetrics(): Promise<string> {

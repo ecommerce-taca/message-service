@@ -512,7 +512,7 @@ describe('Attachments S3 & Kafka Outbox/Consumers Integration (Phase 4)', () => 
       );
       expect(shopRes.status).toBe('processed');
       const conv = await conversationModel.findById(SEED_IDS.convBuyerSeller).lean().exec();
-      expect(conv?.status).toBe(ConversationStatus.ARCHIVED);
+      expect(conv?.status).toBe(ConversationStatus.CLOSED);
 
       // 5. Malformed JSON -> invalid (no crash)
       const invalidRes = await incomingProcessor.processRawMessage(

@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { MetricsService } from '../../observability/application/metrics.service';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { generateUuidV7 } from '../../common/utils/uuidv7';
@@ -39,12 +40,15 @@ export class IncomingEventsProcessor {
     private readonly participantModel: Model<ParticipantDocument>,
     @InjectModel(Conversation.name)
     private readonly conversationModel: Model<ConversationDocument>,
+    @Optional()
+    private readonly metrics?: MetricsService,
   ) {}
 
   async processRawMessage(topic: string, rawValue: string): Promise<ProcessEventOutcome> {
     const envelope = parseIncomingKafkaEvent(rawValue, topic);
     if (!envelope) {
       this.logger.warn(`Ignored malformed Kafka message on topic ${topic}`);
+      this.metrics?.recordKafkaConsumed('invalid');
       return { status: 'invalid' };
     }
 
@@ -54,6 +58,7 @@ export class IncomingEventsProcessor {
       .lean()
       .exec();
     if (existing) {
+      this.metrics?.recordKafkaConsumed('duplicate');
       return {
         status: 'duplicate',
         event_id: envelope.event_id,
@@ -112,6 +117,13 @@ export class IncomingEventsProcessor {
               { $set: { status: ParticipantStatus.SUSPENDED } },
             )
             .exec();
+        } else if (newStatus === 'ACTIVE') {
+          await this.participantModel
+            .updateMany(
+              { user_id: userId, status: ParticipantStatus.SUSPENDED },
+              { $set: { status: ParticipantStatus.ACTIVE } },
+            )
+            .exec();
         } else if (newStatus === 'DELETED') {
           await this.participantModel
             .updateMany(
@@ -133,7 +145,7 @@ export class IncomingEventsProcessor {
           await this.conversationModel
             .updateMany(
               { shop_id: shopId, status: ConversationStatus.ACTIVE },
-              { $set: { status: ConversationStatus.ARCHIVED, updated_at: new Date() } },
+              { $set: { status: ConversationStatus.CLOSED, updated_at: new Date() } },
             )
             .exec();
         }
@@ -141,6 +153,15 @@ export class IncomingEventsProcessor {
       }
 
       case 'order.created': {
+        const orderId = typeof payload.order_id === 'string' ? payload.order_id : '';
+        if (orderId) {
+          await this.conversationModel
+            .updateMany(
+              { context_type: ContextType.ORDER, context_id: orderId },
+              { $set: { context_label: 'Order Created', updated_at: new Date() } },
+            )
+            .exec();
+        }
         return true;
       }
 
