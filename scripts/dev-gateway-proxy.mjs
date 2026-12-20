@@ -243,6 +243,41 @@ const server = http.createServer(async (req, res) => {
     if (actor.shopScope.length > 0) {
       headers['x-user-shop-scope'] = actor.shopScope.join(',');
     }
+
+    // Mock neighbor service endpoints needed by web-service shell/buyer/seller during local E2E
+    if (path === '/api/v1/seller/shop' && req.method === 'GET') {
+      const shopId = actor.shopScope[0] || 'shop-browser-01';
+      return sendJson(res, 200, {
+        data: {
+          shop_id: shopId,
+          id: shopId,
+          name: 'Taca Flagship Store',
+          status: 'ACTIVE',
+          kyc_status: 'APPROVED',
+          logo_url: null,
+        },
+      });
+    }
+    if ((path === '/api/v1/users/me' || path === '/api/v1/auth/me') && req.method === 'GET') {
+      return sendJson(res, 200, {
+        data: {
+          id: actor.userId,
+          user_id: actor.userId,
+          name: actor.roles.includes('SELLER') ? 'NV Shop Taca' : 'Nguyễn Minh Anh',
+          full_name: actor.roles.includes('SELLER') ? 'NV Shop Taca' : 'Nguyễn Minh Anh',
+          email: actor.roles.includes('SELLER') ? 'staff@taca.vn' : 'buyer@taca.vn',
+          roles: actor.roles,
+          shop_id: actor.shopScope[0] || null,
+          shop_scope: actor.shopScope,
+        },
+      });
+    }
+    if (path === '/api/v1/notifications/unread-count' && req.method === 'GET') {
+      return sendJson(res, 200, { data: { unread_count: 0, count: 0 } });
+    }
+    if (path === '/api/v1/notifications' && req.method === 'GET') {
+      return sendJson(res, 200, { data: { items: [], total: 0, page: 1, size: 20 } });
+    }
   }
 
   headers['x-request-id'] = headers['x-request-id'] || crypto.randomUUID();
@@ -300,22 +335,34 @@ server.on('upgrade', (req, socket, head) => {
   }
 
   wss.handleUpgrade(req, socket, head, (clientWs) => {
+    const wsHeaders = {
+      'x-user-id': actor.userId,
+      'x-user-roles': actor.roles.join(','),
+    };
+    if (actor.shopScope.length > 0) {
+      wsHeaders['x-user-shop-scope'] = actor.shopScope.join(',');
+    }
     const upstreamWs = new WebSocket(`ws://${UPSTREAM_HOST}:${UPSTREAM_PORT}/ws/messages`, {
-      headers: {
-        'x-user-id': actor.userId,
-        'x-user-roles': actor.roles.join(','),
-      },
+      headers: wsHeaders,
     });
     const pending = [];
     upstreamWs.on('open', () => {
-      while (pending.length > 0) upstreamWs.send(pending.shift());
+      while (pending.length > 0) {
+        const item = pending.shift();
+        upstreamWs.send(item.data, { binary: item.isBinary });
+      }
     });
-    clientWs.on('message', (data) => {
-      if (upstreamWs.readyState === WebSocket.OPEN) upstreamWs.send(data);
-      else pending.push(data);
+    clientWs.on('message', (data, isBinary) => {
+      if (upstreamWs.readyState === WebSocket.OPEN) {
+        upstreamWs.send(data, { binary: isBinary });
+      } else {
+        pending.push({ data, isBinary });
+      }
     });
-    upstreamWs.on('message', (data) => {
-      if (clientWs.readyState === WebSocket.OPEN) clientWs.send(data);
+    upstreamWs.on('message', (data, isBinary) => {
+      if (clientWs.readyState === WebSocket.OPEN) {
+        clientWs.send(data, { binary: isBinary });
+      }
     });
     clientWs.on('close', () => upstreamWs.close());
     upstreamWs.on('close', () => clientWs.close());

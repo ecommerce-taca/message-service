@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { ConversationStatus, ConversationType } from '../../../database/domain/enums';
 
 export class ListConversationsQueryDto {
@@ -10,6 +10,11 @@ export class ListConversationsQueryDto {
   @IsOptional()
   @IsEnum(ConversationType)
   type?: ConversationType;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  q?: string;
 
   @IsOptional()
   @Type(() => Number)

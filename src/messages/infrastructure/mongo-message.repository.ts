@@ -8,6 +8,7 @@ const prefixedUuidV7 = (prefix: string): string => `${prefix}-${generateUuidV7()
 import {
   AttachmentStatus,
   ConversationStatus,
+  ConversationType,
   MessageStatus,
   OutboxStatus,
   ParticipantStatus,
@@ -212,6 +213,7 @@ export class MongoMessageRepository implements MessageRepositoryPort {
 
       return {
         _id: conv._id,
+        type: conv.type as ConversationType,
         status: conv.status as ConversationStatus,
         shop_id: conv.shop_id ?? null,
         last_message_sequence: conv.last_message_sequence ?? 0,

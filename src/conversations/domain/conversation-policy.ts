@@ -39,6 +39,25 @@ export function canViewConversation(params: {
   return false;
 }
 
+export function canWriteConversation(params: {
+  actor: ActorContext;
+  conversationType?: ConversationType;
+  conversationShopId: string | null;
+  activeParticipantUserIds: string[];
+}): boolean {
+  const { actor, conversationType, conversationShopId, activeParticipantUserIds } = params;
+  if (activeParticipantUserIds.includes(actor.userId)) {
+    return true;
+  }
+  if (conversationShopId && actor.shopScope.includes(conversationShopId)) {
+    return true;
+  }
+  if (conversationType === ConversationType.SUPPORT && isSupportOrAdmin(actor)) {
+    return true;
+  }
+  return false;
+}
+
 export interface ValidatedCreateConversationInput {
   type: ConversationType;
   participantUserIds: string[];

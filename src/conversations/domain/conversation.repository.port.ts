@@ -69,6 +69,7 @@ export interface ListConversationsFilter {
   includeAllForSupport: boolean;
   status?: ConversationStatus;
   type?: ConversationType;
+  q?: string;
   page: number;
   size: number;
 }

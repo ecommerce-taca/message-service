@@ -13,6 +13,7 @@ export type WsEventName =
   | 'message.read'
   | 'message.typing'
   | 'conversation.sync'
+  | 'conversation.updated'
   | 'error';
 
 export interface RealtimeEventEnvelope<T = Record<string, unknown>> {

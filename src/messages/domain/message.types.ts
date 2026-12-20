@@ -1,6 +1,7 @@
 import {
   AttachmentStatus,
   ConversationStatus,
+  ConversationType,
   MessageDeliveryStatus,
   MessageStatus,
   ReadCursorSnapshot,
@@ -45,6 +46,7 @@ export interface ReadStateView {
 
 export interface ConversationAccessRecord {
   _id: string;
+  type?: ConversationType;
   status: ConversationStatus;
   shop_id: string | null;
   last_message_sequence: number;
