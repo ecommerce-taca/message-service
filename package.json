@@ -16,6 +16,8 @@
     "test:cov": "jest --coverage",
     "qa:all": "bash scripts/run-all-qa-tests.sh",
     "qa:full": "bash scripts/run-all-qa-tests.sh --with-jest",
+    "proxy:start": "node scripts/dev-gateway-proxy.mjs",
+    "qa:proxy": "bash scripts/test-cross-service-proxy.sh",
     "db:migrate": "ts-node src/database/infrastructure/migrations/cli.ts migrate",
     "db:seed": "ts-node src/database/infrastructure/migrations/cli.ts seed"
   },
