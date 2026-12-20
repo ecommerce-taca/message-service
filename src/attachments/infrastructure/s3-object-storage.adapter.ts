@@ -1,4 +1,10 @@
-import { HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  CreateBucketCommand,
+  HeadBucketCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -11,6 +17,7 @@ export class S3ObjectStorageAdapter implements ObjectStoragePort {
   private readonly logger = new Logger(S3ObjectStorageAdapter.name);
   private readonly client: S3Client;
   private readonly bucket: string;
+  private bucketEnsured = false;
 
   constructor(private readonly configService: ConfigService) {
     const endpoint = this.configService.get<string>('S3_ENDPOINT') ?? 'http://localhost:9000';
@@ -30,12 +37,43 @@ export class S3ObjectStorageAdapter implements ObjectStoragePort {
     });
   }
 
+  private async ensureBucketExistsBestEffort(): Promise<void> {
+    if (this.bucketEnsured) {
+      return;
+    }
+    try {
+      await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
+      this.bucketEnsured = true;
+    } catch (err: unknown) {
+      const statusCode =
+        typeof err === 'object' &&
+        err !== null &&
+        '$metadata' in err &&
+        typeof (err as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode ===
+          'number'
+          ? (err as { $metadata: { httpStatusCode: number } }).$metadata.httpStatusCode
+          : undefined;
+      if (statusCode === 404) {
+        try {
+          await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
+          this.bucketEnsured = true;
+          this.logger.log(`Created missing S3/MinIO bucket: ${this.bucket}`);
+        } catch (createErr) {
+          this.logger.warn(
+            `Could not auto-create bucket ${this.bucket}: ${createErr instanceof Error ? createErr.message : String(createErr)}`,
+          );
+        }
+      }
+    }
+  }
+
   async createPresignedPutUrl(params: {
     objectKey: string;
     contentType: string;
     sizeBytes: number;
     expiresInSec: number;
   }): Promise<string> {
+    await this.ensureBucketExistsBestEffort();
     try {
       const command = new PutObjectCommand({
         Bucket: this.bucket,

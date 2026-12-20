@@ -81,7 +81,9 @@ export class AttachmentsService {
     }
 
     const maxSizeBytes = Number(
-      this.configService.get<string>('MEDIA_MAX_SIZE_BYTES') ?? DEFAULT_MAX_SIZE_BYTES,
+      this.configService.get<string>('ATTACHMENT_MAX_SIZE_BYTES') ??
+        this.configService.get<string>('MEDIA_MAX_SIZE_BYTES') ??
+        DEFAULT_MAX_SIZE_BYTES,
     );
     const validated = validateUploadUrlRequest({
       contentType: dto.content_type,

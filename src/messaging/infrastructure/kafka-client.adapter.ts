@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Consumer, Kafka, Producer, logLevel } from 'kafkajs';
 import { IncomingEventsProcessor } from '../application/incoming-events.processor';
 import { EventPublisherPort, PublishEventMessage } from '../domain/event-publisher.port';
-import { CONSUMED_KAFKA_TOPICS } from '../domain/kafka.types';
+import { CONSUMED_KAFKA_TOPICS, KAFKA_TOPICS } from '../domain/kafka.types';
 
 @Injectable()
 export class KafkaClientAdapter implements EventPublisherPort, OnModuleInit, OnModuleDestroy {
@@ -86,8 +86,32 @@ export class KafkaClientAdapter implements EventPublisherPort, OnModuleInit, OnM
     });
   }
 
+  private async ensureTopicsBestEffort(): Promise<void> {
+    const admin = this.kafka.admin();
+    try {
+      await admin.connect();
+      await admin.createTopics({
+        waitForLeaders: true,
+        topics: Object.values(KAFKA_TOPICS).map((topic) => ({
+          topic,
+          numPartitions: 1,
+          replicationFactor: 1,
+        })),
+      });
+    } catch {
+      // Topic may already exist or broker manages topics externally
+    } finally {
+      try {
+        await admin.disconnect();
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
   private async startConsumerSafely(): Promise<void> {
     try {
+      await this.ensureTopicsBestEffort();
       const groupId =
         this.configService.get<string>('KAFKA_CONSUMER_GROUP_ID') ?? 'message-service-group';
       const consumer = this.kafka.consumer({ groupId });
