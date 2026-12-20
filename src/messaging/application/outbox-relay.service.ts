@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { MetricsService } from '../../observability/application/metrics.service';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -33,10 +34,12 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     @Inject(EVENT_PUBLISHER_PORT)
     private readonly publisher: EventPublisherPort,
     private readonly configService: ConfigService,
+    @Optional()
+    private readonly metrics?: MetricsService,
   ) {}
 
   onModuleInit(): void {
-    const nodeEnv = this.configService.get<string>('NODE_ENV');
+    const nodeEnv = process.env.NODE_ENV ?? this.configService.get<string>('NODE_ENV');
     const enabled = this.configService.get<string>('OUTBOX_RELAY_ENABLED');
     if (nodeEnv === 'test' || enabled === 'false') {
       return;
@@ -138,6 +141,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
           .exec();
 
         result.published += 1;
+        this.metrics?.recordOutboxOutcome('published');
       } catch (err) {
         const nextRetry = (event.retry_count ?? 0) + 1;
         if (nextRetry >= maxRetries) {
@@ -154,6 +158,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
             )
             .exec();
           result.deadLettered += 1;
+          this.metrics?.recordOutboxOutcome('dead_letter');
         } else {
           await this.outboxModel
             .updateOne(
@@ -166,6 +171,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
             )
             .exec();
           result.failed += 1;
+          this.metrics?.recordOutboxOutcome('failed');
         }
       }
     }
@@ -184,7 +190,11 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     const messageId =
       typeof event.payload.message_id === 'string' ? event.payload.message_id : '';
     const senderUserId =
-      typeof event.payload.sender_user_id === 'string' ? event.payload.sender_user_id : '';
+      typeof event.payload.sender_user_id === 'string'
+        ? event.payload.sender_user_id
+        : typeof event.payload.sender_id === 'string'
+          ? event.payload.sender_id
+          : '';
     const rawPreview =
       typeof event.payload.preview === 'string'
         ? event.payload.preview

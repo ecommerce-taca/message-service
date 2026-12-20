@@ -36,7 +36,7 @@ export class KafkaClientAdapter implements EventPublisherPort, OnModuleInit, OnM
   }
 
   onModuleInit(): void {
-    const nodeEnv = this.configService.get<string>('NODE_ENV');
+    const nodeEnv = process.env.NODE_ENV ?? this.configService.get<string>('NODE_ENV');
     const consumerEnabled = this.configService.get<string>('KAFKA_CONSUMER_ENABLED');
     if (nodeEnv === 'test' || consumerEnabled === 'false') {
       return;

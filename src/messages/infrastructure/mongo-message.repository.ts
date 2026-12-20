@@ -494,6 +494,8 @@ export class MongoMessageRepository implements MessageRepositoryPort {
                   conversation_id: cmd.conversationId,
                   sequence,
                   sender_id: cmd.senderId,
+                  sender_user_id: cmd.senderId,
+                  preview: cmd.preview,
                   has_attachments: cmd.attachmentIds.length > 0,
                   created_at: now.toISOString(),
                 },
