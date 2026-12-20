@@ -1,13 +1,34 @@
 type: folder
 model: folder
 id: fl_phase2conv
-workspaceId: wk_msgsvc0001
 createdAt: 2026-12-19T18:05:00
-updatedAt: 2026-12-19T18:05:00
+updatedAt: 2026-12-20T03:30:25.346467454
+workspaceId: wk_msgsvc0001
 folderId: null
 authentication: {}
 authenticationType: null
-description: Phase 2 — Conversations & Participants REST API (GET/POST /api/v1/conversations)
+description: Phase 2 — Toàn bộ kịch bản test REST API cho Conversations & Participants
 headers: []
-name: 02 - Conversations
-sortPriority: 2.0
+name: 02 - Quản lý Hội thoại
+sortPriority: 1000.0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingRequestMessageSize:
+  enabled: false
+  value: 67108864
+settingHttpVersion:
+  enabled: false
+  value: auto

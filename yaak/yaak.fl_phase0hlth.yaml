@@ -1,13 +1,34 @@
 type: folder
 model: folder
 id: fl_phase0hlth
-workspaceId: wk_msgsvc0001
 createdAt: 2026-12-19T17:00:00
-updatedAt: 2026-12-19T17:00:00
+updatedAt: 2026-12-20T03:30:25.345733651
+workspaceId: wk_msgsvc0001
 folderId: null
 authentication: {}
 authenticationType: null
-description: Phase 0 — Health Probes (M-API-12) & Global Error Envelope
+description: Phase 0 — Liveness, Readiness (MongoDB) và chuẩn phản hồi lỗi Error Envelope
 headers: []
-name: 00 - Health & Error Envelope
+name: 00 - Kiểm tra Hệ thống & Lỗi chung
 sortPriority: 0.0
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingRequestMessageSize:
+  enabled: false
+  value: 67108864
+settingHttpVersion:
+  enabled: false
+  value: auto

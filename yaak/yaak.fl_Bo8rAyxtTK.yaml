@@ -2,7 +2,7 @@ type: folder
 model: folder
 id: fl_Bo8rAyxtTK
 createdAt: 2026-12-19T19:13:00.021528238
-updatedAt: 2026-12-19T19:13:00.021529332
+updatedAt: 2026-12-20T03:30:25.347401392
 workspaceId: wk_msgsvc0001
 folderId: null
 authentication: {}
@@ -10,7 +10,7 @@ authenticationType: null
 description: Phase 3 — Lịch sử cursor, Gửi + Idempotency, Sửa 15 phút + Optimistic Lock, Thu hồi mềm & Trạng thái đọc
 headers: []
 name: 03 - Quản lý Tin nhắn & Đã đọc
-sortPriority: 3.0
+sortPriority: 2000.0
 settingSendCookies:
   enabled: false
   value: true

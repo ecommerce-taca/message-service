@@ -2,7 +2,7 @@ type: folder
 model: folder
 id: fl_4pEgM3xGQP
 createdAt: 2026-12-19T20:48:35.450167095
-updatedAt: 2026-12-19T20:48:35.450167673
+updatedAt: 2026-12-20T03:30:25.348043509
 workspaceId: wk_msgsvc0001
 folderId: null
 authentication: {}
@@ -10,7 +10,7 @@ authenticationType: null
 description: ''
 headers: []
 name: 04 - Tệp đính kèm (S3/MinIO)
-sortPriority: 0.0
+sortPriority: 3000.0
 settingSendCookies:
   enabled: false
   value: true
