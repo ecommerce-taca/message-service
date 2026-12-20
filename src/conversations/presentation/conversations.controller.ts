@@ -13,12 +13,13 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { Actor, ActorContext, RequireActorGuard } from '../../common/security/actor-context';
+import { HttpRateLimitGuard } from '../../common/security/rate-limit.guard';
 import { ConversationsService } from '../application/conversations.service';
 import { CreateConversationDto } from '../application/dto/create-conversation.dto';
 import { ListConversationsQueryDto } from '../application/dto/list-conversations.query.dto';
 
 @Controller('api/v1/conversations')
-@UseGuards(RequireActorGuard)
+@UseGuards(RequireActorGuard, HttpRateLimitGuard)
 export class ConversationsController {
   constructor(private readonly conversationsService: ConversationsService) {}
 

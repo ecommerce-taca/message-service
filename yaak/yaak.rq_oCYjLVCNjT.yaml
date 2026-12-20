@@ -1,0 +1,53 @@
+type: http_request
+model: http_request
+id: rq_oCYjLVCNjT
+createdAt: 2026-12-20T04:18:21.792936005
+updatedAt: 2026-12-20T04:18:21.792936339
+workspaceId: wk_msgsvc0001
+folderId: fl_DhhJU2VBLx
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "object_key": "${[ response.body.path(request='rq_4RiaiGL8Re', path='$.data.object_key', behavior='smart') ]}",
+      "sha256": "f367eecdf3c8c207b8128775d92902d0bc8157b70341119ab91de11e899e6859"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: X-User-Id
+  value: ${[buyer_id]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+method: POST
+name: Upload Ảnh Rồng Anime B3 - Xác nhận hoàn tất ảnh rồng (200 READY)
+sortPriority: 70.0
+url: ${[base_url]}/api/v1/attachments/${[ response.body.path(request='rq_4RiaiGL8Re', path='$.data.attachment_id', behavior='smart') ]}/complete
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

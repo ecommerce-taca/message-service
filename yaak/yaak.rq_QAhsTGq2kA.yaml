@@ -1,0 +1,57 @@
+type: http_request
+model: http_request
+id: rq_QAhsTGq2kA
+createdAt: 2026-12-20T04:18:23.007531330
+updatedAt: 2026-12-20T04:18:23.007531742
+workspaceId: wk_msgsvc0001
+folderId: fl_DhhJU2VBLx
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "object_key": "${[ response.body.path(request='rq_YVxyir3vEN', path='$.data.object_key', behavior='smart') ]}",
+      "sha256": "a1f0d5e874347ef8acf71ba7f44a59e4350a64a847737f23233f715024b427fa"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: X-User-Id
+  value: ${[seller_id]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: SELLER
+  id: null
+- enabled: true
+  name: X-Shop-Id
+  value: ${[shop_id]}
+  id: null
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+method: POST
+name: Upload AWS PDF B3 - Xác nhận hoàn tất AWS PDF (200 READY)
+sortPriority: 100.0
+url: ${[base_url]}/api/v1/attachments/${[ response.body.path(request='rq_YVxyir3vEN', path='$.data.attachment_id', behavior='smart') ]}/complete
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

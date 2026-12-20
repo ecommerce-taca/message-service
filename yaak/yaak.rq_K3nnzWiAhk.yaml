@@ -1,0 +1,54 @@
+type: http_request
+model: http_request
+id: rq_K3nnzWiAhk
+createdAt: 2026-12-20T04:18:19.485890539
+updatedAt: 2026-12-20T04:18:19.485891105
+workspaceId: wk_msgsvc0001
+folderId: fl_DhhJU2VBLx
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "content_type": "image/png",
+      "size_bytes": 61,
+      "sha256": "03b93c52ea50d1eff456f6483197f2823f867e6583d16604471dfe0363ee3dee"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: X-User-Id
+  value: ${[buyer_id]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+method: POST
+name: Chặn file giả .exe đội lốt .png B1 - Xin link upload (0 KB) (201)
+sortPriority: 30.0
+url: ${[base_url]}/api/v1/conversations/${[conv_buyer_seller_id]}/attachments/upload-url
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

@@ -1,7 +1,10 @@
 import {
   CreateBucketCommand,
+  DeleteObjectCommand,
+  GetObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
+  PutBucketLifecycleConfigurationCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -37,6 +40,48 @@ export class S3ObjectStorageAdapter implements ObjectStoragePort {
     });
   }
 
+  private isNotFoundError(err: unknown): boolean {
+    const statusCode =
+      typeof err === 'object' &&
+      err !== null &&
+      '$metadata' in err &&
+      typeof (err as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode ===
+        'number'
+        ? (err as { $metadata: { httpStatusCode: number } }).$metadata.httpStatusCode
+        : undefined;
+    const errName =
+      typeof err === 'object' && err !== null && 'name' in err
+        ? String((err as { name: unknown }).name)
+        : '';
+    return statusCode === 404 || errName === 'NotFound' || errName === 'NoSuchKey';
+  }
+
+  private async ensureLifecyclePolicyBestEffort(): Promise<void> {
+    try {
+      await this.client.send(
+        new PutBucketLifecycleConfigurationCommand({
+          Bucket: this.bucket,
+          LifecycleConfiguration: {
+            Rules: [
+              {
+                ID: 'abort-incomplete-multipart-1d',
+                Status: 'Enabled',
+                Filter: { Prefix: '' },
+                AbortIncompleteMultipartUpload: {
+                  DaysAfterInitiation: 1,
+                },
+              },
+            ],
+          },
+        }),
+      );
+    } catch (err) {
+      this.logger.warn(
+        `Could not apply S3 lifecycle rule on ${this.bucket}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+
   private async ensureBucketExistsBestEffort(): Promise<void> {
     if (this.bucketEnsured) {
       return;
@@ -44,20 +89,14 @@ export class S3ObjectStorageAdapter implements ObjectStoragePort {
     try {
       await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
       this.bucketEnsured = true;
+      await this.ensureLifecyclePolicyBestEffort();
     } catch (err: unknown) {
-      const statusCode =
-        typeof err === 'object' &&
-        err !== null &&
-        '$metadata' in err &&
-        typeof (err as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode ===
-          'number'
-          ? (err as { $metadata: { httpStatusCode: number } }).$metadata.httpStatusCode
-          : undefined;
-      if (statusCode === 404) {
+      if (this.isNotFoundError(err)) {
         try {
           await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
           this.bucketEnsured = true;
           this.logger.log(`Created missing S3/MinIO bucket: ${this.bucket}`);
+          await this.ensureLifecyclePolicyBestEffort();
         } catch (createErr) {
           this.logger.warn(
             `Could not auto-create bucket ${this.bucket}: ${createErr instanceof Error ? createErr.message : String(createErr)}`,
@@ -85,7 +124,10 @@ export class S3ObjectStorageAdapter implements ObjectStoragePort {
         expiresIn: params.expiresInSec,
       });
     } catch (err) {
-      this.logger.error('Failed to generate presigned PUT URL', err instanceof Error ? err.stack : String(err));
+      this.logger.error(
+        'Failed to generate presigned PUT URL',
+        err instanceof Error ? err.stack : String(err),
+      );
       throw DomainException.dependencyUnavailable({ dependency: 'object_storage' }, err);
     }
   }
@@ -104,24 +146,56 @@ export class S3ObjectStorageAdapter implements ObjectStoragePort {
         etag: result.ETag ?? null,
       };
     } catch (err: unknown) {
-      const statusCode =
-        typeof err === 'object' &&
-        err !== null &&
-        '$metadata' in err &&
-        typeof (err as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 'number'
-          ? (err as { $metadata: { httpStatusCode: number } }).$metadata.httpStatusCode
-          : undefined;
-      const errName =
-        typeof err === 'object' && err !== null && 'name' in err
-          ? String((err as { name: unknown }).name)
-          : '';
-
-      if (statusCode === 404 || errName === 'NotFound' || errName === 'NoSuchKey') {
+      if (this.isNotFoundError(err)) {
         return null;
       }
-
       this.logger.error('Object storage HEAD failed', err instanceof Error ? err.stack : String(err));
       throw DomainException.dependencyUnavailable({ dependency: 'object_storage' }, err);
+    }
+  }
+
+  async readObjectHeadBytes(objectKey: string, maxBytes: number): Promise<Buffer | null> {
+    const endByte = Math.max(0, maxBytes - 1);
+    try {
+      const result = await this.client.send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: objectKey,
+          Range: `bytes=0-${endByte}`,
+        }),
+      );
+      if (!result.Body) {
+        return null;
+      }
+      const bytes = await result.Body.transformToByteArray();
+      return Buffer.from(bytes);
+    } catch (err: unknown) {
+      if (this.isNotFoundError(err)) {
+        return null;
+      }
+      this.logger.error(
+        'Object storage Range GET failed',
+        err instanceof Error ? err.stack : String(err),
+      );
+      throw DomainException.dependencyUnavailable({ dependency: 'object_storage' }, err);
+    }
+  }
+
+  async deleteObject(objectKey: string): Promise<void> {
+    try {
+      await this.client.send(
+        new DeleteObjectCommand({
+          Bucket: this.bucket,
+          Key: objectKey,
+        }),
+      );
+    } catch (err: unknown) {
+      if (this.isNotFoundError(err)) {
+        return;
+      }
+      this.logger.warn(
+        `Failed to delete S3 object ${objectKey}: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   }
 }

@@ -1,11 +1,12 @@
 import { Body, Controller, HttpCode, HttpStatus, Param, Post, UseGuards } from '@nestjs/common';
 import { Actor, ActorContext, RequireActorGuard } from '../../common/security/actor-context';
+import { HttpRateLimitGuard } from '../../common/security/rate-limit.guard';
 import { AttachmentsService } from '../application/attachments.service';
 import { CompleteAttachmentDto } from '../application/dto/complete-attachment.dto';
 import { CreateUploadUrlDto } from '../application/dto/create-upload-url.dto';
 
 @Controller('api/v1')
-@UseGuards(RequireActorGuard)
+@UseGuards(RequireActorGuard, HttpRateLimitGuard)
 export class AttachmentsController {
   constructor(private readonly attachmentsService: AttachmentsService) {}
 

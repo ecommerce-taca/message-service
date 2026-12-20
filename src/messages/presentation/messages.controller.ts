@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { Actor, ActorContext, RequireActorGuard } from '../../common/security/actor-context';
+import { HttpRateLimitGuard } from '../../common/security/rate-limit.guard';
 import { DeleteMessageDto } from '../application/dto/delete-message.dto';
 import { EditMessageDto } from '../application/dto/edit-message.dto';
 import { ListMessagesQueryDto } from '../application/dto/list-messages.query.dto';
@@ -23,7 +24,7 @@ import { SendMessageDto } from '../application/dto/send-message.dto';
 import { MessagesService } from '../application/messages.service';
 
 @Controller('api/v1')
-@UseGuards(RequireActorGuard)
+@UseGuards(RequireActorGuard, HttpRateLimitGuard)
 export class MessagesController {
   constructor(private readonly messagesService: MessagesService) {}
 

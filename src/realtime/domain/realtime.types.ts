@@ -1,5 +1,9 @@
 export type WsEventName =
+  | 'ping'
+  | 'pong'
   | 'conversation.join'
+  | 'conversation.leave'
+  | 'conversation.left'
   | 'message.send'
   | 'message.created'
   | 'message.edited'

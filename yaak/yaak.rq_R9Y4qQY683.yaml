@@ -1,0 +1,41 @@
+type: http_request
+model: http_request
+id: rq_R9Y4qQY683
+createdAt: 2026-12-20T04:18:19.932162550
+updatedAt: 2026-12-20T04:18:19.932162920
+workspaceId: wk_msgsvc0001
+folderId: fl_DhhJU2VBLx
+authentication: {}
+authenticationType: null
+body:
+  filePath: /home/tankhangkm12/projects/ptithcm/TacaEcommerce/message-service/test/fixtures/fake-exe-as-png.png
+bodyType: binary
+description: ''
+headers:
+- enabled: true
+  name: Content-Type
+  value: image/png
+  id: null
+method: PUT
+name: Chặn file giả .exe đội lốt .png B2 - PUT file lên MinIO (200)
+sortPriority: 35.0
+url: ${[ response.body.path(request='rq_K3nnzWiAhk', path='$.data.upload_url', behavior='smart') ]}
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

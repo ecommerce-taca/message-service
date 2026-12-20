@@ -40,6 +40,25 @@ export class MongoAttachmentRepository implements AttachmentRepositoryPort {
     return found ?? null;
   }
 
+  async claimForScanning(
+    attachmentId: string,
+    uploaderUserId: string,
+  ): Promise<PersistedAttachmentDoc | null> {
+    const doc = await this.attachmentModel
+      .findOneAndUpdate(
+        {
+          _id: attachmentId,
+          uploader_id: uploaderUserId,
+          status: AttachmentStatus.UPLOADING,
+        },
+        { $set: { status: AttachmentStatus.SCANNING } },
+        { new: true },
+      )
+      .lean<PersistedAttachmentDoc>()
+      .exec();
+    return doc ?? null;
+  }
+
   async updateStatus(
     attachmentId: string,
     status: AttachmentStatus,
@@ -53,5 +72,46 @@ export class MongoAttachmentRepository implements AttachmentRepositoryPort {
       .lean<PersistedAttachmentDoc>()
       .exec();
     return updated ?? null;
+  }
+
+  async findOrphans(params: {
+    uploadingBefore: Date;
+    readyUnattachedBefore: Date;
+    limit: number;
+  }): Promise<PersistedAttachmentDoc[]> {
+    return this.attachmentModel
+      .find({
+        $or: [
+          {
+            status: AttachmentStatus.UPLOADING,
+            created_at: { $lt: params.uploadingBefore },
+          },
+          {
+            status: AttachmentStatus.REJECTED,
+          },
+          {
+            status: AttachmentStatus.READY,
+            message_id: null,
+            created_at: { $lt: params.readyUnattachedBefore },
+          },
+        ],
+      })
+      .sort({ created_at: 1 })
+      .limit(params.limit)
+      .lean<PersistedAttachmentDoc[]>()
+      .exec();
+  }
+
+  async markDeleted(attachmentIds: string[]): Promise<number> {
+    if (attachmentIds.length === 0) {
+      return 0;
+    }
+    const res = await this.attachmentModel
+      .updateMany(
+        { _id: { $in: attachmentIds } },
+        { $set: { status: AttachmentStatus.DELETED, updated_at: new Date() } },
+      )
+      .exec();
+    return res.modifiedCount ?? 0;
   }
 }

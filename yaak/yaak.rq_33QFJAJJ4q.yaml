@@ -1,0 +1,41 @@
+type: http_request
+model: http_request
+id: rq_33QFJAJJ4q
+createdAt: 2026-12-20T04:18:22.628644989
+updatedAt: 2026-12-20T04:18:22.628645309
+workspaceId: wk_msgsvc0001
+folderId: fl_DhhJU2VBLx
+authentication: {}
+authenticationType: null
+body:
+  filePath: /home/tankhangkm12/Documents/AWS Certified AI Business Strategist v3.pdf
+bodyType: binary
+description: ''
+headers:
+- enabled: true
+  name: Content-Type
+  value: application/pdf
+  id: null
+method: PUT
+name: Upload AWS PDF B2 - PUT file lên MinIO (200)
+sortPriority: 95.0
+url: ${[ response.body.path(request='rq_YVxyir3vEN', path='$.data.upload_url', behavior='smart') ]}
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto

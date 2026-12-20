@@ -1,0 +1,53 @@
+type: http_request
+model: http_request
+id: rq_h6G2mEMkWF
+createdAt: 2026-12-20T04:18:20.336134987
+updatedAt: 2026-12-20T04:18:20.336135593
+workspaceId: wk_msgsvc0001
+folderId: fl_DhhJU2VBLx
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "object_key": "${[ response.body.path(request='rq_K3nnzWiAhk', path='$.data.object_key', behavior='smart') ]}",
+      "sha256": "03b93c52ea50d1eff456f6483197f2823f867e6583d16604471dfe0363ee3dee"
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: X-User-Id
+  value: ${[buyer_id]}
+  id: null
+- enabled: true
+  name: X-User-Roles
+  value: BUYER
+  id: null
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: null
+method: POST
+name: Chặn file giả .exe đội lốt .png B3 - Xác nhận bị chặn Magic Bytes & tự xóa MinIO (400)
+sortPriority: 40.0
+url: ${[base_url]}/api/v1/attachments/${[ response.body.path(request='rq_K3nnzWiAhk', path='$.data.attachment_id', behavior='smart') ]}/complete
+urlParameters: []
+settingSendCookies:
+  enabled: false
+  value: true
+settingStoreCookies:
+  enabled: false
+  value: true
+settingValidateCertificates:
+  enabled: false
+  value: true
+settingFollowRedirects:
+  enabled: false
+  value: true
+settingRequestTimeout:
+  enabled: false
+  value: 0
+settingHttpVersion:
+  enabled: false
+  value: auto
