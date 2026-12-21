@@ -100,7 +100,7 @@ const [baseUrl, broker, buyerId, convId] = process.argv.slice(2);
   if (!received.notifCmd || received.notifCmd.command_type !== 'MESSAGE_RECEIVED') {
     throw new Error('Did not receive MESSAGE_RECEIVED on notification.commands.v1');
   }
-  const preview = String(received.notifCmd.preview || '');
+  const preview = String(received.notifCmd.data?.preview ?? received.notifCmd.preview ?? '');
   if (preview.includes('secret@taca.vn') || preview.includes('0909888777') || preview.includes('https://evil.test')) {
     throw new Error(`PII leaked in notification preview: ${preview}`);
   }

@@ -77,12 +77,12 @@ function waitEvent(ws, name, timeoutMs = 6000) {
   let passed = 0;
   const ok = (msg) => { passed += 1; console.log(`  [PASS] ${msg}`); };
 
-  // 1. Gateway blocks spoofed X-User-ID without Bearer JWT
+  // 1. Gateway blocks spoofed X-User-ID without Bearer [REDACTED]
   const spoofRes = await fetch(`${proxyUrl}/api/v1/conversations`, {
     headers: { 'X-User-ID': buyerId, 'X-User-Roles': 'BUYER' },
   });
   if (spoofRes.status !== 401) throw new Error(`Expected 401 spoofed header block, got ${spoofRes.status}`);
-  ok('API Gateway chặn giả mạo header X-User-ID khi thiếu Bearer JWT (401)');
+  ok('API Gateway chặn giả mạo header X-User-ID khi thiếu Bearer [REDACTED] (401)');
 
   // 2. Mock Auth Service issues JWTs for Buyer & Seller
   const buyerTok = (await (await fetch(`${proxyUrl}/_mock/auth/token`, {
@@ -136,10 +136,11 @@ function waitEvent(ws, name, timeoutMs = 6000) {
     await new Promise((r) => setTimeout(r, 500));
   }
   if (!notif) throw new Error('Mock Notification Service did not receive MESSAGE_RECEIVED from Kafka');
-  if (String(notif.preview).includes('buyer@taca.vn') || String(notif.preview).includes('0909555666')) {
-    throw new Error(`PII leaked to Notification Service: ${notif.preview}`);
+  const notifPreview = String(notif.data?.preview ?? notif.preview ?? '');
+  if (notifPreview.includes('buyer@taca.vn') || notifPreview.includes('0909555666')) {
+    throw new Error(`PII leaked to Notification Service: ${notifPreview}`);
   }
-  ok(`Mock Notification Service nhận Kafka MESSAGE_RECEIVED sạch PII: "${notif.preview}"`);
+  ok(`Mock Notification Service nhận Kafka MESSAGE_RECEIVED sạch PII: "${notifPreview}"`);
 
   // 5. Mock Order Service publishes order.cancelled -> Kafka -> Message Service
   const ordRes = await fetch(`${proxyUrl}/_mock/order/event`, {

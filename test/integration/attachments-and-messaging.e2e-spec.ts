@@ -398,11 +398,21 @@ describe('Attachments S3 & Kafka Outbox/Consumers Integration (Phase 4)', () => 
       expect(msgEvents).toHaveLength(1);
       expect(notifCmds).toHaveLength(1);
 
-      const notifPayload = JSON.parse(notifCmds[0].value) as Record<string, unknown>;
+      const notifPayload = JSON.parse(notifCmds[0].value) as {
+        event_id: string;
+        schema_version: number;
+        command_type: string;
+        user_id: string;
+        channel: string;
+        data: { preview: string };
+      };
+      expect(notifPayload.event_id).toBeTruthy();
+      expect(notifPayload.schema_version).toBe(1);
       expect(notifPayload.command_type).toBe('MESSAGE_RECEIVED');
-      expect(notifPayload.recipient_user_id).toBe(SEED_IDS.sellerId);
-      expect(String(notifPayload.preview)).not.toContain('0912345678');
-      expect(String(notifPayload.preview)).not.toContain('https://secret.taca.vn');
+      expect(notifPayload.user_id).toBe(SEED_IDS.sellerId);
+      expect(notifPayload.channel).toBe('IN_APP');
+      expect(String(notifPayload.data.preview)).not.toContain('0912345678');
+      expect(String(notifPayload.data.preview)).not.toContain('https://secret.taca.vn');
     });
 
     it('retries 3 times on broker error then sends to DLQ and marks DEAD_LETTER', async () => {
@@ -486,12 +496,12 @@ describe('Attachments S3 & Kafka Outbox/Consumers Integration (Phase 4)', () => 
 
       // 3. user.status_changed -> BLOCKED
       const userRes = await incomingProcessor.processRawMessage(
-        KAFKA_TOPICS.AUTH_EVENTS,
+        KAFKA_TOPICS.USER_EVENTS,
         JSON.stringify({
           event_id: 'evt-user-susp-1',
           event_type: 'user.status_changed',
-          source: 'auth-service',
-          payload: { user_id: SEED_IDS.supportId, status: 'SUSPENDED' },
+          source: 'auth-user-service',
+          payload: { user_id: SEED_IDS.supportId, new_status: 'SUSPENDED' },
         }),
       );
       expect(userRes.status).toBe('processed');
@@ -503,12 +513,12 @@ describe('Attachments S3 & Kafka Outbox/Consumers Integration (Phase 4)', () => 
 
       // 4. shop.status_changed -> ARCHIVED
       const shopRes = await incomingProcessor.processRawMessage(
-        KAFKA_TOPICS.AUTH_EVENTS,
+        KAFKA_TOPICS.SHOP_EVENTS,
         JSON.stringify({
           event_id: 'evt-shop-susp-1',
           event_type: 'shop.status_changed',
-          source: 'auth-service',
-          payload: { shop_id: SEED_IDS.shopId, status: 'SUSPENDED' },
+          source: 'auth-user-service',
+          payload: { shop_id: SEED_IDS.shopId, new_status: 'SUSPENDED' },
         }),
       );
       expect(shopRes.status).toBe('processed');
@@ -517,7 +527,7 @@ describe('Attachments S3 & Kafka Outbox/Consumers Integration (Phase 4)', () => 
 
       // 5. Malformed JSON -> invalid (no crash)
       const invalidRes = await incomingProcessor.processRawMessage(
-        KAFKA_TOPICS.AUTH_EVENTS,
+        KAFKA_TOPICS.USER_EVENTS,
         '<<<not-json>>>',
       );
       expect(invalidRes.status).toBe('invalid');

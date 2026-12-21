@@ -12,10 +12,13 @@ channels:
     description: Dead-letter queue after 3 retries (2s backoff)
   notificationCommands:
     address: notification.commands.v1
-    description: MESSAGE_RECEIVED command (template=message-received-v1, safe preview only)
-  authEvents:
-    address: auth.events.v1
-    description: Inbound user.status_changed and shop.status_changed
+    description: MESSAGE_RECEIVED command conforming to NotificationCommandSchema (channel=IN_APP, template=message-received-v1, safe preview in data.preview)
+  userEvents:
+    address: user.events.v1
+    description: Inbound user.status_changed from user-auth-service (supports payload.new_status and payload.status)
+  shopEvents:
+    address: shop.events.v1
+    description: Inbound shop.status_changed from user-auth-service (supports payload.new_status and payload.status)
   orderEvents:
     address: order.events.v1
     description: Inbound order.created and order.cancelled

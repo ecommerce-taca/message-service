@@ -22,6 +22,7 @@ import {
   ProcessedEventDocument,
 } from '../../database/infrastructure/schemas/processed-event.schema';
 import { parseIncomingKafkaEvent } from '../domain/event-handler.policy';
+import { KafkaHeaders } from '../domain/kafka.types';
 
 export interface ProcessEventOutcome {
   status: 'processed' | 'duplicate' | 'ignored' | 'invalid';
@@ -44,8 +45,12 @@ export class IncomingEventsProcessor {
     private readonly metrics?: MetricsService,
   ) {}
 
-  async processRawMessage(topic: string, rawValue: string): Promise<ProcessEventOutcome> {
-    const envelope = parseIncomingKafkaEvent(rawValue, topic);
+  async processRawMessage(
+    topic: string,
+    rawValue: string,
+    headers?: KafkaHeaders,
+  ): Promise<ProcessEventOutcome> {
+    const envelope = parseIncomingKafkaEvent(rawValue, topic, headers);
     if (!envelope) {
       this.logger.warn(`Ignored malformed Kafka message on topic ${topic}`);
       this.metrics?.recordKafkaConsumed('invalid');
@@ -106,7 +111,13 @@ export class IncomingEventsProcessor {
     switch (eventType) {
       case 'user.status_changed': {
         const userId = typeof payload.user_id === 'string' ? payload.user_id : '';
-        const newStatus = typeof payload.status === 'string' ? payload.status.toUpperCase() : '';
+        const rawStatus =
+          typeof payload.new_status === 'string'
+            ? payload.new_status
+            : typeof payload.status === 'string'
+              ? payload.status
+              : '';
+        const newStatus = rawStatus.trim().toUpperCase();
         if (!userId || !newStatus) {
           return false;
         }
@@ -137,7 +148,13 @@ export class IncomingEventsProcessor {
 
       case 'shop.status_changed': {
         const shopId = typeof payload.shop_id === 'string' ? payload.shop_id : '';
-        const newStatus = typeof payload.status === 'string' ? payload.status.toUpperCase() : '';
+        const rawStatus =
+          typeof payload.new_status === 'string'
+            ? payload.new_status
+            : typeof payload.status === 'string'
+              ? payload.status
+              : '';
+        const newStatus = rawStatus.trim().toUpperCase();
         if (!shopId || !newStatus) {
           return false;
         }
