@@ -77,12 +77,12 @@ function waitEvent(ws, name, timeoutMs = 6000) {
   let passed = 0;
   const ok = (msg) => { passed += 1; console.log(`  [PASS] ${msg}`); };
 
-  // 1. Gateway blocks spoofed X-User-ID without Bearer [REDACTED]
+  // 1. Gateway blocks spoofed X-User-ID without Bearer JWT
   const spoofRes = await fetch(`${proxyUrl}/api/v1/conversations`, {
     headers: { 'X-User-ID': buyerId, 'X-User-Roles': 'BUYER' },
   });
   if (spoofRes.status !== 401) throw new Error(`Expected 401 spoofed header block, got ${spoofRes.status}`);
-  ok('API Gateway chặn giả mạo header X-User-ID khi thiếu Bearer [REDACTED] (401)');
+  ok('API Gateway chặn giả mạo header X-User-ID khi thiếu Bearer JWT (401)');
 
   // 2. Mock Auth Service issues JWTs for Buyer & Seller
   const buyerTok = (await (await fetch(`${proxyUrl}/_mock/auth/token`, {

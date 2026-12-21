@@ -132,7 +132,7 @@ describe('Phase 4 Unit — Attachment Policy, Kafka Policy & Redis Bridge', () =
   describe('Kafka Event & Notification Policy', () => {
     it('redacts URLs, emails, phone numbers, and JWT/Bearer [REDACTED] from preview', () => {
       const dirty =
-        'Lien he test@example.com hoac 0901234567 tai https://s3.internal/secret.png voi Bearer [REDACTED]';
+        'Lien he test@example.com hoac 0901234567 tai https://s3.internal/secret.png voi Bearer secret_tok_123';
       const clean = sanitizeNotificationPreview(dirty);
       expect(clean).not.toContain('test@example.com');
       expect(clean).not.toContain('0901234567');

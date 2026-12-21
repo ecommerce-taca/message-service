@@ -2,7 +2,7 @@
 /**
  * Temporary Local API Gateway Proxy + Neighbor Services Simulator
  * - Listens on http://localhost:8080 (HTTP + WebSocket /ws/messages)
- * - Validates Bearer [REDACTED], strips spoofed X-User-* headers, injects trusted Gateway headers,
+ * - Validates Bearer JWT, strips spoofed X-User-* headers, injects trusted Gateway headers,
  *   and forwards HTTP + WebSocket traffic to message-service (http://localhost:8089).
  * - Simulates Auth, Shop, Order, Catalog, and Notification services over real Docker Kafka.
  */
@@ -235,7 +235,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 401, {
         error: {
           code: 'GATEWAY_UNAUTHORIZED',
-          message: 'Missing, invalid, or expired Bearer [REDACTED] at API Gateway',
+          message: 'Missing, invalid, or expired Bearer JWT at API Gateway',
         },
       });
     }
