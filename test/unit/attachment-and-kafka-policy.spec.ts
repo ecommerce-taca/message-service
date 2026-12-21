@@ -130,7 +130,7 @@ describe('Phase 4 Unit — Attachment Policy, Kafka Policy & Redis Bridge', () =
   });
 
   describe('Kafka Event & Notification Policy', () => {
-    it('redacts URLs, emails, phone numbers, and JWT/bearer tokens from preview', () => {
+    it('redacts URLs, emails, phone numbers, and JWT/Bearer [REDACTED] from preview', () => {
       const dirty =
         'Lien he test@example.com hoac 0901234567 tai https://s3.internal/secret.png voi Bearer secret_tok_123';
       const clean = sanitizeNotificationPreview(dirty);
@@ -152,10 +152,19 @@ describe('Phase 4 Unit — Attachment Policy, Kafka Policy & Redis Bridge', () =
         senderUserId: 'usr-1',
         rawPreview: 'Xin chao shop',
       });
+      expect(cmd.event_id).toBeTruthy();
+      expect(cmd.schema_version).toBe(1);
       expect(cmd.command_type).toBe('MESSAGE_RECEIVED');
+      expect(cmd.user_id).toBe('usr-2');
+      expect(cmd.channel).toBe('IN_APP');
       expect(cmd.template).toBe('message-received-v1');
       expect(cmd.dedupe_key).toBe('message:msg-1:recipient:usr-2');
-      expect(cmd.preview).toBe('Xin chao shop');
+      expect(cmd.data).toEqual({
+        conversation_id: 'cv-1',
+        message_id: 'msg-1',
+        sender_user_id: 'usr-1',
+        preview: 'Xin chao shop',
+      });
     });
 
     it('parses valid incoming Kafka events and safely rejects invalid JSON', () => {
@@ -176,6 +185,18 @@ describe('Phase 4 Unit — Attachment Policy, Kafka Policy & Redis Bridge', () =
 
       expect(parseIncomingKafkaEvent('not-json', 'order.events.v1')).toBeNull();
       expect(parseIncomingKafkaEvent(JSON.stringify({ event_type: 'x' }), 't')).toBeNull();
+
+      // Supports Debezium Kafka header `id` fallback for catalog.events.v1
+      const debeziumParsed = parseIncomingKafkaEvent(
+        JSON.stringify({
+          event_type: 'product.archived',
+          payload: { product_id: 'prod-1' },
+        }),
+        'catalog.events.v1',
+        { id: Buffer.from('deb-evt-001') },
+      );
+      expect(debeziumParsed?.event_id).toBe('deb-evt-001');
+      expect(debeziumParsed?.event_type).toBe('product.archived');
     });
   });
 

@@ -125,7 +125,11 @@ export class KafkaClientAdapter implements EventPublisherPort, OnModuleInit, OnM
             return;
           }
           try {
-            await this.incomingProcessor.processRawMessage(topic, message.value.toString('utf8'));
+            await this.incomingProcessor.processRawMessage(
+              topic,
+              message.value.toString('utf8'),
+              message.headers,
+            );
           } catch (err) {
             this.logger.error(
               `Error processing Kafka message on ${topic}: ${err instanceof Error ? err.message : String(err)}`,

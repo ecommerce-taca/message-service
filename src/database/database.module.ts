@@ -1,5 +1,5 @@
 import { DynamicModule, Global, Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
+import { getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import { loadAppConfig } from '../config/app-config';
 import {
@@ -38,8 +38,14 @@ export class DatabaseModule {
   static forRoot(uri?: string): DynamicModule {
     const mongoUri = uri ?? loadAppConfig().mongoUri;
     if (!mongoUri || process.env.DISABLE_MONGO_AUTOCONNECT === 'true') {
+      const stubModelProviders = MESSAGE_MONGOOSE_MODELS.map((model) => ({
+        provide: getModelToken(model.name),
+        useValue: {},
+      }));
       return {
         module: DatabaseModule,
+        providers: stubModelProviders,
+        exports: stubModelProviders,
       };
     }
 

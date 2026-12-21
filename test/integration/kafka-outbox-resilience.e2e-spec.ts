@@ -120,16 +120,22 @@ describe('Phase 6: Kafka Outbox Relay, Consumers & Resilience E2E (M-INT-01, M-I
     expect(notifCommands.length).toBeGreaterThanOrEqual(1);
 
     const latestNotif = JSON.parse(notifCommands[notifCommands.length - 1].value) as {
+      event_id: string;
+      schema_version: number;
       command_type: string;
-      recipient_user_id: string;
-      preview: string;
+      user_id: string;
+      channel: string;
+      data: { preview: string };
     };
+    expect(latestNotif.event_id).toBeTruthy();
+    expect(latestNotif.schema_version).toBe(1);
     expect(latestNotif.command_type).toBe('MESSAGE_RECEIVED');
-    expect(latestNotif.recipient_user_id).toBe(SEED_IDS.sellerId);
-    expect(latestNotif.preview).not.toContain('buyer@example.com');
-    expect(latestNotif.preview).not.toContain('0909123456');
-    expect(latestNotif.preview).not.toContain('https://secret.taca.vn');
-    expect(latestNotif.preview).not.toContain('eyJhbGciOiJIUzI1NiJ9');
+    expect(latestNotif.user_id).toBe(SEED_IDS.sellerId);
+    expect(latestNotif.channel).toBe('IN_APP');
+    expect(latestNotif.data.preview).not.toContain('buyer@example.com');
+    expect(latestNotif.data.preview).not.toContain('0909123456');
+    expect(latestNotif.data.preview).not.toContain('https://secret.taca.vn');
+    expect(latestNotif.data.preview).not.toContain('eyJhbGciOiJIUzI1NiJ9');
 
     // Verify Prometheus exposes outbox counters
     const metricsRes = await request(app.getHttpServer()).get('/metrics').expect(200);
@@ -208,9 +214,9 @@ describe('Phase 6: Kafka Outbox Relay, Consumers & Resilience E2E (M-INT-01, M-I
       event_type: 'user.status_changed',
       source: 'auth-service',
       occurred_at: new Date().toISOString(),
-      payload: { user_id: SEED_IDS.buyerId, status: 'SUSPENDED' },
+      payload: { user_id: SEED_IDS.buyerId, new_status: 'SUSPENDED' },
     });
-    await incomingProcessor.processRawMessage(KAFKA_TOPICS.AUTH_EVENTS, suspendUserEvt);
+    await incomingProcessor.processRawMessage(KAFKA_TOPICS.USER_EVENTS, suspendUserEvt);
 
     await request(app.getHttpServer())
       .post(`/api/v1/conversations/${SEED_IDS.convBuyerSeller}/messages`)
@@ -225,9 +231,9 @@ describe('Phase 6: Kafka Outbox Relay, Consumers & Resilience E2E (M-INT-01, M-I
       event_type: 'user.status_changed',
       source: 'auth-service',
       occurred_at: new Date().toISOString(),
-      payload: { user_id: SEED_IDS.buyerId, status: 'ACTIVE' },
+      payload: { user_id: SEED_IDS.buyerId, new_status: 'ACTIVE' },
     });
-    await incomingProcessor.processRawMessage(KAFKA_TOPICS.AUTH_EVENTS, reactivateUserEvt);
+    await incomingProcessor.processRawMessage(KAFKA_TOPICS.USER_EVENTS, reactivateUserEvt);
 
     // 4. Shop suspended -> conversation archived, mutation blocked (409), history RETAINED (200)
     const suspendShopEvt = JSON.stringify({
@@ -235,9 +241,9 @@ describe('Phase 6: Kafka Outbox Relay, Consumers & Resilience E2E (M-INT-01, M-I
       event_type: 'shop.status_changed',
       source: 'shop-service',
       occurred_at: new Date().toISOString(),
-      payload: { shop_id: SEED_IDS.shopId, status: 'SUSPENDED' },
+      payload: { shop_id: SEED_IDS.shopId, new_status: 'SUSPENDED' },
     });
-    await incomingProcessor.processRawMessage(KAFKA_TOPICS.AUTH_EVENTS, suspendShopEvt);
+    await incomingProcessor.processRawMessage(KAFKA_TOPICS.SHOP_EVENTS, suspendShopEvt);
 
     await request(app.getHttpServer())
       .post(`/api/v1/conversations/${SEED_IDS.convBuyerSeller}/messages`)

@@ -86,7 +86,8 @@ async function initKafka() {
       topics: [
         { topic: 'message.events.v1', numPartitions: 1, replicationFactor: 1 },
         { topic: 'notification.commands.v1', numPartitions: 1, replicationFactor: 1 },
-        { topic: 'auth.events.v1', numPartitions: 1, replicationFactor: 1 },
+        { topic: 'user.events.v1', numPartitions: 1, replicationFactor: 1 },
+        { topic: 'shop.events.v1', numPartitions: 1, replicationFactor: 1 },
         { topic: 'order.events.v1', numPartitions: 1, replicationFactor: 1 },
         { topic: 'catalog.events.v1', numPartitions: 1, replicationFactor: 1 },
       ],
@@ -164,25 +165,25 @@ const server = http.createServer(async (req, res) => {
   if (path === '/_mock/auth/user-status' && req.method === 'POST') {
     const body = await readJsonBody(req);
     const evt = await publishDomainEvent(
-      'auth.events.v1',
+      'user.events.v1',
       'user.status_changed',
-      'auth-service',
-      { user_id: body.user_id, status: body.status },
+      'auth-user-service',
+      { user_id: body.user_id, new_status: body.new_status ?? body.status },
       body.event_id,
     );
-    return sendJson(res, 202, { published: true, topic: 'auth.events.v1', event: evt });
+    return sendJson(res, 202, { published: true, topic: 'user.events.v1', event: evt });
   }
 
   if (path === '/_mock/shop/status' && req.method === 'POST') {
     const body = await readJsonBody(req);
     const evt = await publishDomainEvent(
-      'auth.events.v1',
+      'shop.events.v1',
       'shop.status_changed',
-      'shop-service',
-      { shop_id: body.shop_id, status: body.status },
+      'auth-user-service',
+      { shop_id: body.shop_id, new_status: body.new_status ?? body.status },
       body.event_id,
     );
-    return sendJson(res, 202, { published: true, topic: 'auth.events.v1', event: evt });
+    return sendJson(res, 202, { published: true, topic: 'shop.events.v1', event: evt });
   }
 
   if (path === '/_mock/order/event' && req.method === 'POST') {

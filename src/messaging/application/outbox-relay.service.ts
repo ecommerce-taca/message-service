@@ -108,14 +108,19 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
 
     for (const event of pending) {
       try {
+        const aggregateType = event.event_type.startsWith('conversation.')
+          ? 'CONVERSATION'
+          : 'MESSAGE';
         const envelope = JSON.stringify({
           event_id: event.event_id,
           event_type: event.event_type,
-          aggregate_id: event.aggregate_id,
+          schema_version: 1,
           occurred_at:
             event.created_at instanceof Date
               ? event.created_at.toISOString()
               : new Date().toISOString(),
+          aggregate_type: aggregateType,
+          aggregate_id: event.aggregate_id,
           payload: event.payload,
         });
 
@@ -126,6 +131,9 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
           headers: {
             event_id: event.event_id,
             event_type: event.event_type,
+            schema_version: '1',
+            aggregate_type: aggregateType,
+            aggregate_id: event.aggregate_id,
           },
         });
 
@@ -235,7 +243,9 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
         key: recipient.user_id,
         value: JSON.stringify(command),
         headers: {
+          event_id: command.event_id,
           command_type: command.command_type,
+          schema_version: String(command.schema_version),
           dedupe_key: command.dedupe_key,
         },
       });
