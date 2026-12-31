@@ -1,6 +1,12 @@
 import { createHash } from 'node:crypto';
 import { DomainException } from '../../common/errors/domain.exception';
-import { ConversationStatus, MessageStatus } from '../../database/domain/enums';
+import { MessageStatus } from '../../database/domain/enums';
+
+export {
+  WRITABLE_CONVERSATION_STATUSES,
+  assertConversationWritable,
+  isConversationWritable,
+} from '../../conversations/domain/conversation-policy';
 
 export const DELETED_MESSAGE_PREVIEW = '[Tin nhắn đã được thu hồi]';
 export const ATTACHMENT_ONLY_PREVIEW = '[Tệp đính kèm]';
@@ -77,15 +83,6 @@ export function validateMessagePayload(params: {
     attachmentIds: cleanedAttachments,
     payloadHash,
   };
-}
-
-export function assertConversationWritable(
-  conversationId: string,
-  status: ConversationStatus,
-): void {
-  if (status === ConversationStatus.CLOSED || status === ConversationStatus.BLOCKED) {
-    throw DomainException.conversationClosed(conversationId);
-  }
 }
 
 export function assertCanEditMessage(params: {

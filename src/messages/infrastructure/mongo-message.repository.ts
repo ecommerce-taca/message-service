@@ -29,6 +29,7 @@ import {
   ReadState,
   ReadStateDocument,
 } from '../../database/infrastructure/schemas';
+import { WRITABLE_CONVERSATION_STATUSES } from '../../conversations/domain/conversation-policy';
 import {
   DELETED_MESSAGE_PREVIEW,
   computeMonotonicReadCursors,
@@ -420,7 +421,7 @@ export class MongoMessageRepository implements MessageRepositoryPort {
             .findOneAndUpdate(
               {
                 _id: cmd.conversationId,
-                status: { $nin: [ConversationStatus.CLOSED, ConversationStatus.BLOCKED] },
+                status: { $in: [...WRITABLE_CONVERSATION_STATUSES] },
               },
               {
                 $inc: { last_message_sequence: 1 },

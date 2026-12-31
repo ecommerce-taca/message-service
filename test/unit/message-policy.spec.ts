@@ -49,14 +49,17 @@ describe('Message Domain Policy & Realtime Hub (Unit)', () => {
     ).toThrow(expect.objectContaining({ code: MessageErrorCode.MESSAGE_ATTACHMENT_LIMIT_EXCEEDED }));
   });
 
-  it('blocks writes to CLOSED or BLOCKED conversations', () => {
+  it('allows writes only on ACTIVE conversations and blocks ARCHIVED, CLOSED, and BLOCKED', () => {
     expect(() => assertConversationWritable('cv-1', ConversationStatus.ACTIVE)).not.toThrow();
-    expect(() => assertConversationWritable('cv-1', ConversationStatus.CLOSED)).toThrow(
-      expect.objectContaining({ code: MessageErrorCode.CONVERSATION_CLOSED }),
-    );
-    expect(() => assertConversationWritable('cv-1', ConversationStatus.BLOCKED)).toThrow(
-      expect.objectContaining({ code: MessageErrorCode.CONVERSATION_CLOSED }),
-    );
+    for (const status of [
+      ConversationStatus.ARCHIVED,
+      ConversationStatus.CLOSED,
+      ConversationStatus.BLOCKED,
+    ]) {
+      expect(() => assertConversationWritable('cv-1', status)).toThrow(
+        expect.objectContaining({ code: MessageErrorCode.CONVERSATION_CLOSED }),
+      );
+    }
   });
 
   it('enforces sender, 15-minute edit window, and optimistic lock version on edit/delete', () => {

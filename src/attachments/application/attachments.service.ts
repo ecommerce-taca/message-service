@@ -4,12 +4,15 @@ import { MetricsService } from '../../observability/application/metrics.service'
 import { DomainException } from '../../common/errors/domain.exception';
 import { ActorContext } from '../../common/security/actor-context';
 import { generateUuidV7 } from '../../common/utils/uuidv7';
-import { canWriteConversation } from '../../conversations/domain/conversation-policy';
+import {
+  assertConversationWritable,
+  canWriteConversation,
+} from '../../conversations/domain/conversation-policy';
 import {
   CONVERSATION_REPOSITORY_PORT,
   IConversationRepository,
 } from '../../conversations/domain/conversation.repository.port';
-import { AttachmentStatus, ConversationStatus, ParticipantStatus } from '../../database/domain/enums';
+import { AttachmentStatus, ParticipantStatus } from '../../database/domain/enums';
 import {
   assertAttachmentCompletable,
   buildAttachmentObjectKey,
@@ -68,13 +71,6 @@ export class AttachmentsService {
       throw DomainException.conversationNotFound(conversationId);
     }
 
-    if (
-      convResult.conversation.status === ConversationStatus.CLOSED ||
-      convResult.conversation.status === ConversationStatus.ARCHIVED
-    ) {
-      throw DomainException.conversationClosed(conversationId);
-    }
-
     const activeParticipantUserIds = convResult.participants
       .filter((p) => p.status === ParticipantStatus.ACTIVE)
       .map((p) => p.user_id);
@@ -89,6 +85,8 @@ export class AttachmentsService {
         conversation_id: conversationId,
       });
     }
+
+    assertConversationWritable(conversationId, convResult.conversation.status);
 
     const maxSizeBytes = Number(
       this.configService.get<string>('ATTACHMENT_MAX_SIZE_BYTES') ??
@@ -158,6 +156,29 @@ export class AttachmentsService {
         attachment_id: attachmentId,
       });
     }
+
+    const convResult = await this.conversationRepo.findById(attachment.conversation_id);
+    if (!convResult) {
+      throw DomainException.conversationNotFound(attachment.conversation_id);
+    }
+
+    const activeParticipantUserIds = convResult.participants
+      .filter((p) => p.status === ParticipantStatus.ACTIVE)
+      .map((p) => p.user_id);
+    const canComplete = canWriteConversation({
+      actor,
+      conversationType: convResult.conversation.type,
+      conversationShopId: convResult.conversation.shop_id,
+      activeParticipantUserIds,
+    });
+    if (!canComplete) {
+      throw DomainException.forbidden('Only active participants can complete attachments', {
+        conversation_id: attachment.conversation_id,
+        attachment_id: attachmentId,
+      });
+    }
+
+    assertConversationWritable(attachment.conversation_id, convResult.conversation.status);
 
     assertAttachmentCompletable(attachment.status);
 

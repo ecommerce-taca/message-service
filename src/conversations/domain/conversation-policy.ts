@@ -2,9 +2,27 @@ import { DomainException } from '../../common/errors/domain.exception';
 import { ActorContext } from '../../common/security/actor-context';
 import {
   ContextType,
+  ConversationStatus,
   ConversationType,
   ParticipantRole,
 } from '../../database/domain/enums';
+
+export const WRITABLE_CONVERSATION_STATUSES: readonly ConversationStatus[] = [
+  ConversationStatus.ACTIVE,
+];
+
+export function isConversationWritable(status: ConversationStatus): boolean {
+  return WRITABLE_CONVERSATION_STATUSES.includes(status);
+}
+
+export function assertConversationWritable(
+  conversationId: string,
+  status: ConversationStatus,
+): void {
+  if (!isConversationWritable(status)) {
+    throw DomainException.conversationClosed(conversationId);
+  }
+}
 
 const SUPPORT_ROLES = new Set(['SUPPORT', 'SUPPORT_AGENT', 'ADMIN', 'SUPER_ADMIN']);
 const SUPPORT_PERMISSIONS = new Set([
