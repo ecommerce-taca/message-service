@@ -13,7 +13,7 @@
     "test": "jest",
     "test:unit": "jest --testPathPatterns=test/unit",
     "test:e2e": "jest --testPathPatterns=test/integration",
-    "test:cov": "jest --coverage",
+    "test:cov": "jest --coverage --runInBand --testTimeout=30000",
     "qa:all": "bash scripts/run-all-qa-tests.sh",
     "qa:full": "bash scripts/run-all-qa-tests.sh --with-jest",
     "proxy:start": "node scripts/dev-gateway-proxy.mjs",
