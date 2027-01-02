@@ -9,7 +9,8 @@ import {
   CONVERSATION_REPOSITORY_PORT,
   IConversationRepository,
 } from '../../conversations/domain/conversation.repository.port';
-import { AttachmentStatus, ConversationStatus, ParticipantStatus } from '../../database/domain/enums';
+import { AttachmentStatus, ParticipantStatus } from '../../database/domain/enums';
+import { assertConversationWritable } from '../../messages/domain/message-policy';
 import {
   assertAttachmentCompletable,
   buildAttachmentObjectKey,
@@ -68,12 +69,7 @@ export class AttachmentsService {
       throw DomainException.conversationNotFound(conversationId);
     }
 
-    if (
-      convResult.conversation.status === ConversationStatus.CLOSED ||
-      convResult.conversation.status === ConversationStatus.ARCHIVED
-    ) {
-      throw DomainException.conversationClosed(conversationId);
-    }
+    assertConversationWritable(conversationId, convResult.conversation.status);
 
     const activeParticipantUserIds = convResult.participants
       .filter((p) => p.status === ParticipantStatus.ACTIVE)

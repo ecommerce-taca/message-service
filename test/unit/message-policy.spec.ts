@@ -51,6 +51,7 @@ describe('Message Domain Policy & Realtime Hub (Unit)', () => {
 
   it('blocks writes to CLOSED or BLOCKED conversations', () => {
     expect(() => assertConversationWritable('cv-1', ConversationStatus.ACTIVE)).not.toThrow();
+    expect(() => assertConversationWritable('cv-1', ConversationStatus.ARCHIVED)).not.toThrow();
     expect(() => assertConversationWritable('cv-1', ConversationStatus.CLOSED)).toThrow(
       expect.objectContaining({ code: MessageErrorCode.CONVERSATION_CLOSED }),
     );
