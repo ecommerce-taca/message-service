@@ -28,4 +28,6 @@ Open the `yaak/` directory directly in **Yaak GUI** via **New Workspace → Open
 - `specs/openapi.yaml` — REST API contract
 - `specs/asyncapi.yaml` — Kafka event contract
 - `specs/ws-events.json` — WebSocket `/ws/messages` contract
+
+For production WebSocket upgrades, the API Gateway must verify the access JWT signature and claims, remove client-provided `X-User-*` and `X-Message-Gateway-Token` headers, then inject the verified actor headers and `X-Message-Gateway-Token`. Set the same nonempty `MESSAGE_WS_GATEWAY_TOKEN` secret on the Gateway and this service. Keep the service port private to the Gateway. Without the token, production WebSocket upgrades return 401.
 - `specs/adr/0001-phase0-architecture-decisions.md` — Architecture Decision Record

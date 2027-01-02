@@ -1,6 +1,7 @@
 import { Injectable, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { IncomingMessage, Server } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
 import { Duplex } from 'node:stream';
 import { URL } from 'node:url';
 import { RawData, WebSocket, WebSocketServer } from 'ws';
@@ -19,99 +20,41 @@ interface IncomingWsFrame {
   data?: Record<string, unknown>;
 }
 
-/**
- * Resolves ActorContext for WebSocket upgrade handshake:
- * 1. Gateway-injected X-User-ID / X-User-Roles / X-User-Permissions / X-User-Shop-Scope headers.
- * 2. Fallback for local/direct dev: Sec-WebSocket-Protocol "bearer, dev:<userId>" or ?access_token=dev:<userId>.
- */
+/** Resolve a WebSocket actor only from Gateway-authenticated headers in production. */
 export function resolveWsHandshakeActor(req: IncomingMessage): ActorContext | null {
+  const isProduction = process.env.NODE_ENV === 'production';
+  if (isProduction) {
+    const expected = process.env.MESSAGE_WS_GATEWAY_TOKEN;
+    const supplied = req.headers['x-message-gateway-token'];
+    if (!expected || typeof supplied !== 'string' || !safeEqual(supplied, expected)) return null;
+  }
   const fromHeaders = parseActorFromHeaders(
     req.headers as Record<string, string | string[] | undefined>,
   );
-  if (fromHeaders) {
-    return fromHeaders;
-  }
+  if (fromHeaders) return fromHeaders;
+  if (isProduction) return null;
 
   let token: string | null = null;
   const protoHeader = req.headers['sec-websocket-protocol'];
   if (typeof protoHeader === 'string') {
-    const parts = protoHeader.split(',').map((s) => s.trim());
-    const bearerIdx = parts.findIndex((p) => p.toLowerCase() === 'bearer');
-    if (bearerIdx >= 0 && parts[bearerIdx + 1]) {
-      token = parts[bearerIdx + 1];
-    }
+    const parts = protoHeader.split(',').map((part) => part.trim());
+    const bearerIndex = parts.findIndex((part) => part.toLowerCase() === 'bearer');
+    if (bearerIndex >= 0) token = parts[bearerIndex + 1] ?? null;
   }
-
   if (!token && req.url) {
-    try {
-      const parsed = new URL(req.url, 'http://localhost');
-      token = parsed.searchParams.get('access_token');
-    } catch {
-      token = null;
-    }
+    try { token = new URL(req.url, 'http://localhost').searchParams.get('access_token'); }
+    catch { return null; }
   }
-
-  if (token && (token.startsWith('dev:') || token.startsWith('dev.')) && token.length > 4) {
-    return {
-      userId: token.slice(4).trim(),
-      roles: ['BUYER'],
-      permissions: [],
-      shopScope: [],
-    };
-  }
-
-  if (token && token.split('.').length === 3) {
-    try {
-      const payloadSegment = token.split('.')[1];
-      const padded = payloadSegment.replace(/-/g, '+').replace(/_/g, '/');
-      const decoded = JSON.parse(Buffer.from(padded, 'base64').toString('utf8')) as {
-        sub?: string;
-        user_id?: string;
-        roles?: string[] | string;
-        role?: string;
-        permissions?: string[] | string;
-        shop_scope?: string[] | string;
-        shop_ids?: string[] | string;
-        shop_id?: string;
-        exp?: number;
-      };
-      if (typeof decoded.exp === 'number' && decoded.exp * 1000 <= Date.now()) {
-        return null;
-      }
-      const toStringList = (raw: string[] | string | undefined): string[] => {
-        if (Array.isArray(raw)) {
-          return raw.map((item) => String(item).trim()).filter(Boolean);
-        }
-        if (typeof raw === 'string') {
-          return raw.split(',').map((item) => item.trim()).filter(Boolean);
-        }
-        return [];
-      };
-      const userId = String(decoded.sub ?? decoded.user_id ?? '').trim();
-      if (userId) {
-        const roles = toStringList(decoded.roles ?? decoded.role);
-        const shopScope = [
-          ...new Set([
-            ...toStringList(decoded.shop_scope),
-            ...toStringList(decoded.shop_ids),
-            ...toStringList(decoded.shop_id),
-          ]),
-        ];
-        return {
-          userId,
-          roles: roles.length > 0 ? roles : ['BUYER'],
-          permissions: toStringList(decoded.permissions),
-          shopScope,
-        };
-      }
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
+  if (!token || !(token.startsWith('dev:') || token.startsWith('dev.'))) return null;
+  const userId = token.slice(4).trim();
+  return userId ? { userId, roles: ['BUYER'], permissions: [], shopScope: [] } : null;
 }
 
+function safeEqual(actual: string, expected: string): boolean {
+  const actualBytes = Buffer.from(actual);
+  const expectedBytes = Buffer.from(expected);
+  return actualBytes.length === expectedBytes.length && timingSafeEqual(actualBytes, expectedBytes);
+}
 @Injectable()
 export class MessagesWsGateway implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly config = loadAppConfig();

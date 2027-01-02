@@ -114,13 +114,8 @@ describe('WebSocket Realtime Gateway E2E (M-WS-01 to M-WS-06 and Flood Protectio
     }
   });
 
-  it('M-WS-03: upgrades 101 via Sec-WebSocket-Protocol: bearer, <jwt> and responds to ping/pong', async () => {
-    const validJwt = createTestJwt({
-      sub: SEED_IDS.buyerId,
-      roles: ['BUYER'],
-      exp: Math.floor(Date.now() / 1000) + 3600,
-    });
-    const ws = await openWs(wsUrl, ['bearer', validJwt]);
+  it('M-WS-03: upgrades with a development token and responds to ping/pong', async () => {
+    const ws = await openWs(wsUrl, ['bearer', `dev.${SEED_IDS.buyerId}`]);
     try {
       const pongPromise = waitForEvent(ws, 'pong');
       ws.send(JSON.stringify({ event: 'ping', data: {} }));
@@ -132,19 +127,14 @@ describe('WebSocket Realtime Gateway E2E (M-WS-01 to M-WS-06 and Flood Protectio
     }
   });
 
-  it('M-WS-04: rejects missing/invalid token before upgrade and allows ?access_token= fallback', async () => {
+  it('M-WS-04: rejects missing/invalid token before upgrade and allows development query token', async () => {
     const statusMissing = await expectWsRejected(wsUrl);
     expect(statusMissing).toBe(401);
 
     const statusInvalid = await expectWsRejected(`${wsUrl}?access_token=invalid-token`);
     expect(statusInvalid).toBe(401);
 
-    const validJwt = createTestJwt({
-      sub: SEED_IDS.buyerId,
-      roles: ['BUYER'],
-      exp: Math.floor(Date.now() / 1000) + 3600,
-    });
-    const ws = await openWs(`${wsUrl}?access_token=${validJwt}`);
+    const ws = await openWs(`${wsUrl}?access_token=dev:${SEED_IDS.buyerId}`);
     try {
       expect(ws.readyState).toBe(WebSocket.OPEN);
     } finally {

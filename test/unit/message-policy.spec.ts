@@ -186,6 +186,30 @@ describe('Message Domain Policy & Realtime Hub (Unit)', () => {
     expect(none).toBeNull();
   });
 
+  it('rejects untrusted WS identity in production', () => {
+    const previousEnv = process.env.NODE_ENV;
+    const previousToken = process.env.MESSAGE_WS_GATEWAY_TOKEN;
+    process.env.NODE_ENV = 'production';
+    process.env.MESSAGE_WS_GATEWAY_TOKEN = 'gateway-secret-for-test';
+    try {
+      const forgedJwt = `x.${Buffer.from(JSON.stringify({ sub: 'attacker' })).toString('base64url')}.x`;
+      const request = (headers: Record<string, string>, url = '/ws/messages') =>
+        ({ headers, url }) as unknown as IncomingMessage;
+      expect(resolveWsHandshakeActor(request({ 'x-user-id': 'attacker' }))).toBeNull();
+      expect(resolveWsHandshakeActor(request({ 'sec-websocket-protocol': `bearer, ${forgedJwt}` }))).toBeNull();
+      expect(resolveWsHandshakeActor(request({}, '/ws/messages?access_token=dev:attacker'))).toBeNull();
+      expect(resolveWsHandshakeActor(request({ 'x-user-id': 'attacker', 'x-message-gateway-token': 'wrong' }))).toBeNull();
+      expect(resolveWsHandshakeActor(request({ 'x-user-id': 'buyer-1', 'x-message-gateway-token': 'gateway-secret-for-test' }))?.userId).toBe('buyer-1');
+      delete process.env.MESSAGE_WS_GATEWAY_TOKEN;
+      expect(resolveWsHandshakeActor(request({ 'x-user-id': 'buyer-1', 'x-message-gateway-token': 'gateway-secret-for-test' }))).toBeNull();
+    } finally {
+      if (previousEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousEnv;
+      if (previousToken === undefined) delete process.env.MESSAGE_WS_GATEWAY_TOKEN;
+      else process.env.MESSAGE_WS_GATEWAY_TOKEN = previousToken;
+    }
+  });
+
   it('enforces sliding-window socket rate limit in InMemoryRealtimeHub', () => {
     const hub = new InMemoryRealtimeHub();
     const fakeSocket = { readyState: 1, send: jest.fn(), close: jest.fn() } as never;

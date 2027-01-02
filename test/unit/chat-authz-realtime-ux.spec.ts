@@ -253,8 +253,8 @@ describe('Chat AuthZ, Realtime & UX Enhancements (P1-05 + ShopScope + Inbox Sync
     });
   });
 
-  describe('resolveWsHandshakeActor flexible JWT shop_scope parsing', () => {
-    it('parses CSV shop_scope and shop_ids from JWT payload', () => {
+  describe('resolveWsHandshakeActor shop scope', () => {
+    it('rejects unsigned JWT claims and reads Gateway actor headers', () => {
       const payload = Buffer.from(
         JSON.stringify({
           sub: 'seller-99',
@@ -270,7 +270,16 @@ describe('Chat AuthZ, Realtime & UX Enhancements (P1-05 + ShopScope + Inbox Sync
         url: '/ws/messages',
       } as unknown as IncomingMessage;
 
-      const actor = resolveWsHandshakeActor(req);
+      expect(resolveWsHandshakeActor(req)).toBeNull();
+
+      const actor = resolveWsHandshakeActor({
+        headers: {
+          'x-user-id': 'seller-99',
+          'x-user-roles': 'SELLER',
+          'x-user-shop-scope': 'shop-1, shop-2, shop-3',
+        },
+        url: '/ws/messages',
+      } as unknown as IncomingMessage);
       expect(actor).not.toBeNull();
       expect(actor?.userId).toBe('seller-99');
       expect(actor?.roles).toEqual(['SELLER']);
